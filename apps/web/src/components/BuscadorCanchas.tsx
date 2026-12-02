@@ -240,11 +240,11 @@ export default function BuscadorCanchas({ perfil, abrirAgregar = false }: { perf
         />
         <button className="boton" type="button" onClick={cercaDeMi}>Canchas cerca de mí</button>
         {puedeAgregar ? (
-          <button className="boton boton--naranja" type="button" onClick={modoAgregar ? cerrarAgregar : abrirFormulario}>
+          <button className="boton boton--claro" type="button" onClick={modoAgregar ? cerrarAgregar : abrirFormulario}>
             {modoAgregar ? "Cancelar" : "+ Agregar cancha"}
           </button>
         ) : !perfil ? (
-          <Link className="boton boton--naranja" href={LOGIN_PARA_AGREGAR}>+ Agregar cancha</Link>
+          <Link className="boton boton--claro" href={LOGIN_PARA_AGREGAR}>+ Agregar cancha</Link>
         ) : null}
       </div>
 
@@ -338,7 +338,7 @@ export default function BuscadorCanchas({ perfil, abrirAgregar = false }: { perf
               <label className="check"><input type="checkbox" id="f-techada" checked={borrador.techada} onChange={(e) => set("techada", e.target.checked)} /> Techada</label>
             </div>
             <p className="meta">{textoRevision}</p>
-            <button className="boton boton--naranja" type="submit" disabled={enviando}>
+            <button className="boton boton--acento" type="submit" disabled={enviando}>
               {enviando ? "Guardando…" : editando ? "Guardar cambios" : "Guardar cancha"}
             </button>
           </form>

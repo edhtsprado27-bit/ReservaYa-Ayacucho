@@ -216,7 +216,7 @@ function FormReglas({ config }: { config: Config }) {
           />
         </Campo>
         <div className="config-ancho config-pie">
-          <button type="submit" className="boton boton--naranja" disabled={enviando}>
+          <button type="submit" className="boton boton--acento" disabled={enviando}>
             {enviando ? "Guardando…" : "Guardar reglas"}
           </button>
           <AvisoTexto aviso={aviso} />
@@ -266,7 +266,7 @@ function FormServicios({ localId, actuales }: { localId: string; actuales: strin
           ))}
         </fieldset>
         <div className="config-ancho config-pie">
-          <button type="submit" className="boton boton--naranja" disabled={enviando}>
+          <button type="submit" className="boton boton--acento" disabled={enviando}>
             {enviando ? "Guardando…" : "Guardar servicios"}
           </button>
           <AvisoTexto aviso={aviso} />
@@ -435,7 +435,7 @@ function FormCancha({ cancha, abierta, unica }: { cancha: CanchaConfig; abierta:
         </fieldset>
 
         <div className="config-ancho config-pie">
-          <button type="submit" className="boton boton--naranja" disabled={enviando}>
+          <button type="submit" className="boton boton--acento" disabled={enviando}>
             {enviando ? "Guardando…" : "Guardar cancha"}
           </button>
           {!unica && !quitando && (

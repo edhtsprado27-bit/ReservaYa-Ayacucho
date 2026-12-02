@@ -178,7 +178,7 @@ export default function UsuariosAdmin({ usuarios, busqueda, ahora, error }: Prop
                       ) : (
                         <button
                           type="button"
-                          className="boton boton--naranja boton--chico"
+                          className="boton boton--acento boton--chico"
                           disabled={enviando}
                           onClick={() => patch(u, { accion: "reactivar" }, () => `${u.nombre} puede volver a ingresar y reservar.`)}
                         >

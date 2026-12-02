@@ -87,7 +87,7 @@ export default function ListaRevision({ inicial }: { inicial: CanchaBD[] }) {
                 </div>
               ) : (
                 <div className="revision-botones">
-                  <button type="button" className="boton boton--naranja" disabled={trabajando === c.id} onClick={() => revisar(c, "aprobar")}>
+                  <button type="button" className="boton boton--acento" disabled={trabajando === c.id} onClick={() => revisar(c, "aprobar")}>
                     {trabajando === c.id ? "Guardando…" : "Aprobar"}
                   </button>
                   <button type="button" className="boton boton--claro" disabled={trabajando === c.id} onClick={() => { setRechazando(c.id); setMotivo(""); }}>

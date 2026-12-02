@@ -40,7 +40,7 @@ export default function FormNuevaClave() {
         Repite la contraseña
         <input className="campo" type="password" autoComplete="new-password" value={repetir} onChange={(e) => setRepetir(e.target.value)} />
       </label>
-      <button className="boton boton--naranja" type="submit" disabled={enviando}>
+      <button className="boton boton--acento" type="submit" disabled={enviando}>
         Guardar contraseña
       </button>
       <p className="meta" role="status">{msg}</p>

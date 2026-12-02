@@ -173,7 +173,7 @@ export default function RevisionPagos({ inicial }: { inicial: PagoPorRevisar[] }
                     <div className="revision-botones">
                       <button
                         type="button"
-                        className="boton boton--naranja"
+                        className="boton boton--acento"
                         disabled={trabajando === p.pagoId}
                         onClick={() => revisar(p, "confirmar")}
                       >

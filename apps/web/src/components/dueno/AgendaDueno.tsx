@@ -360,7 +360,7 @@ function FormReservar(p: FilaLibreProps) {
       </label>
       <p className="meta form-agenda-ancho">Total: {soles(total)}. Queda confirmada al guardar.</p>
       <div className="revision-botones form-agenda-ancho">
-        <button type="submit" className="boton boton--naranja" disabled={p.enviando}>
+        <button type="submit" className="boton boton--acento" disabled={p.enviando}>
           {p.enviando ? "Guardando…" : "Guardar reserva"}
         </button>
         <button type="button" className="boton boton--claro" onClick={() => p.setAbierto(null)}>
@@ -536,7 +536,7 @@ function FilaReserva({ r, local, ahora, abierto, setAbierto, enviando, hacer, ac
               <button
                 key={a}
                 type="button"
-                className={`boton boton--chico ${a === "cobrar" ? "boton--naranja" : "boton--claro"}`}
+                className={`boton boton--chico ${a === "cobrar" ? "boton--acento" : "boton--claro"}`}
                 disabled={enviando}
                 onClick={() => setAbierto({ tipo: a, reservaId: r.id })}
               >
@@ -574,7 +574,7 @@ function FormCobrar({ r, falta, enviando, hacer, cerrar }: FormAccionProps & { f
         <input className="campo" inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} required autoFocus />
       </label>
       <div className="revision-botones form-agenda-ancho">
-        <button type="submit" className="boton boton--naranja" disabled={enviando}>
+        <button type="submit" className="boton boton--acento" disabled={enviando}>
           {enviando ? "Guardando…" : "Registrar cobro"}
         </button>
         <button type="button" className="boton boton--claro" onClick={cerrar}>

@@ -325,24 +325,24 @@ export default function ReservaCancha({ local, conSesion, hoy, inicial }: Props)
         </div>
       )}
 
-      {aviso && <p className="aviso" role="status">{aviso}</p>}
-      {seleccionPerdida && !error && (
-        <p className="aviso" role="status">
-          Una de las horas que elegiste ya no está libre. Elige otra.
-        </p>
-      )}
-      {error && (
-        <p className="aviso aviso--error" role="alert">
-          {error.texto} {error.login && <Link href={enlaceLogin}>Ingresar</Link>}
-        </p>
-      )}
-
       <p className="meta letra-chica">
         Al reservar, el horario queda apartado {local.minutosApartado} minutos para que pagues el adelanto (
         {local.adelantoPct}% del total). Si no se paga, se libera solo. El resto se paga en el local.
       </p>
 
+      {/* Los avisos van dentro de la barra: es lo que la persona mira al pulsar "Reservar" */}
       <div className="resumen-reserva" aria-live="polite">
+        {aviso && <p className="aviso" role="status">{aviso}</p>}
+        {seleccionPerdida && !error && (
+          <p className="aviso" role="status">
+            Una de las horas que elegiste ya no está libre. Elige otra.
+          </p>
+        )}
+        {error && (
+          <p className="aviso aviso--error" role="alert">
+            {error.texto} {error.login && <Link href={enlaceLogin}>Ingresar</Link>}
+          </p>
+        )}
         {seleccionLibre && sel ? (
           <>
             <div className="resumen-datos">
@@ -358,11 +358,11 @@ export default function ReservaCancha({ local, conSesion, hoy, inicial }: Props)
             {cortaDuracion ? (
               <span className="meta">Mínimo {minutosTexto(cancha?.minMinutos ?? 60)}</span>
             ) : conSesion ? (
-              <button type="button" className="boton boton--naranja" onClick={reservar} disabled={enviando}>
+              <button type="button" className="boton boton--acento" onClick={reservar} disabled={enviando}>
                 {enviando ? "Reservando…" : "Reservar"}
               </button>
             ) : (
-              <Link className="boton boton--naranja" href={enlaceLogin}>
+              <Link className="boton boton--acento" href={enlaceLogin}>
                 Ingresa para reservar
               </Link>
             )}

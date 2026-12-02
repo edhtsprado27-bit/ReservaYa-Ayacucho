@@ -52,7 +52,7 @@ export default function AjustesSoporte({ whatsappSoporte }: { whatsappSoporte: s
         <span className="meta">Déjalo vacío para quitar el botón. No usa la API de WhatsApp ni tiene costo.</span>
       </label>
       <div className="config-ancho config-pie">
-        <button type="submit" className="boton boton--naranja" disabled={enviando}>
+        <button type="submit" className="boton boton--acento" disabled={enviando}>
           {enviando ? "Guardando…" : "Guardar"}
         </button>
         {prueba && (

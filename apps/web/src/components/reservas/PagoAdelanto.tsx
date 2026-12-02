@@ -177,7 +177,7 @@ export default function PagoAdelanto({ reservaId, adelanto, yape, plin, titular,
               {error}
             </p>
           )}
-          <button type="button" className="boton boton--naranja" onClick={enviar} disabled={!archivo || enviando}>
+          <button type="button" className="boton boton--acento" onClick={enviar} disabled={!archivo || enviando}>
             {enviando ? "Leyendo tu comprobante…" : "Enviar comprobante"}
           </button>
         </div>

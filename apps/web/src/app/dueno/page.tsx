@@ -39,7 +39,7 @@ async function Contenido() {
   return (
     <>
       <div className="acciones-cuenta">
-        <Link className="boton boton--naranja" href="/dueno/agenda">
+        <Link className="boton boton--acento" href="/dueno/agenda">
           Agenda de reservas
         </Link>
         <Link className="boton boton--claro" href="/dueno/configuracion">

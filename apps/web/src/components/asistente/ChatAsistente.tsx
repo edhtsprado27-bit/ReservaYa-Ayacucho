@@ -204,7 +204,7 @@ export default function ChatAsistente({ conSesion }: { conSesion: boolean }) {
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
         />
-        <button type="submit" className="boton boton--naranja" disabled={enviando || !texto.trim()}>
+        <button type="submit" className="boton boton--acento" disabled={enviando || !texto.trim()}>
           Enviar
         </button>
       </form>

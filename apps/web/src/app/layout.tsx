@@ -5,12 +5,15 @@ import AyudaWhatsApp from "@/components/AyudaWhatsApp";
 import "./globals.css";
 
 const barlow = Barlow({ variable: "--fuente-texto", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
-const barlowCondensed = Barlow_Condensed({ variable: "--fuente-titulo", subsets: ["latin"], weight: ["700", "800"] });
+// Títulos: condensada en cursiva, como los marcadores y las camisetas
+const barlowCondensed = Barlow_Condensed({ variable: "--fuente-titulo", subsets: ["latin"], weight: ["700", "800"], style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
   title: "ReservaYa Ayacucho",
   description: "Reserva canchas deportivas en la provincia de Huamanga.",
 };
+
+export const viewport = { themeColor: "#0b3a24" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

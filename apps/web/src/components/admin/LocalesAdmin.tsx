@@ -96,7 +96,7 @@ export default function LocalesAdmin({ locales }: { locales: LocalAdmin[] }) {
                 ) : (
                   <button
                     type="button"
-                    className="boton boton--naranja boton--chico"
+                    className="boton boton--acento boton--chico"
                     disabled={enviando}
                     onClick={() => patch(l, { accion: "reactivar" }, () => `${l.nombre} vuelve a estar publicado en el mapa.`)}
                   >
@@ -122,7 +122,7 @@ export default function LocalesAdmin({ locales }: { locales: LocalAdmin[] }) {
                 </label>
                 <p className="meta form-agenda-ancho">La persona primero debe crear su cuenta en ReservaYa con ese correo.</p>
                 <div className="revision-botones form-agenda-ancho">
-                  <button type="submit" className="boton boton--naranja" disabled={enviando}>
+                  <button type="submit" className="boton boton--acento" disabled={enviando}>
                     {enviando ? "Guardando…" : "Asignar"}
                   </button>
                   <button type="button" className="boton boton--claro" onClick={() => setAbierto(null)}>

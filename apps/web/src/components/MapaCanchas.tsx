@@ -16,7 +16,7 @@ import {
   type Cancha,
 } from "@/modules/catalogo/dominio/ubicacion";
 
-// Pin naranja de ReservaYa (dibujado con HTML: evita las imágenes por defecto de Leaflet)
+// Pin de ReservaYa (dibujado con HTML: evita las imágenes por defecto de Leaflet)
 const pin = (activo: boolean, ejemplo: boolean, revision: boolean) =>
   L.divIcon({
     className: "",

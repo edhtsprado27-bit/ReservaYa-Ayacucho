@@ -75,7 +75,7 @@ export function crearEstadio(o: Opciones): Estadio {
   bgR.outputColorSpace = THREE.LinearSRGBColorSpace;
   bgR.setPixelRatio(DPR);
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x070b14, 60, 140);
+  scene.fog = new THREE.Fog(0x05140d, 60, 140);
   const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
 
   scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x1a2b1a, 0.6 * PI));
@@ -120,10 +120,10 @@ export function crearEstadio(o: Opciones): Estadio {
 
   // Paneles LED animados
   const ledTex = canvasTex(1024, 64, (g, w, h) => {
-    g.fillStyle = "#0b1324"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#06241a"; g.fillRect(0, 0, w, h);
     g.font = `800 42px ${fuenteTitulo}`; g.textBaseline = "middle";
     let x = 10;
-    const parts: [string, string][] = [["RESERVAYA", "#ff7a1f"], [" · RESERVA TU CANCHA DEPORTIVA · ", "#ffffff"], ["AYACUCHO", "#ff7a1f"], [" · ", "#ffffff"]];
+    const parts: [string, string][] = [["RESERVAYA", "#c8f031"], [" · RESERVA TU CANCHA DEPORTIVA · ", "#ffffff"], ["AYACUCHO", "#c8f031"], [" · ", "#ffffff"]];
     while (x < w) parts.forEach(([t, c]) => { g.fillStyle = c; g.fillText(t, x, h / 2 + 2); x += g.measureText(t).width; });
   });
   ledTex.wrapS = THREE.RepeatWrapping;

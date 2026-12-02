@@ -15,12 +15,15 @@ export default function Home({ searchParams }: PageProps<"/">) {
     <>
       <Cabecera />
       <main className="envoltura">
-        <div className="titulo">
+        <div className="titulo titulo--portada">
           <h1>Encuentra tu cancha en Huamanga</h1>
-          <p>
-            Toca una cancha en el mapa o en la lista para ver cómo llegar. ¿No sabes cuál elegir?{" "}
-            <Link href="/asistente">Pregúntale al asistente</Link>.
-          </p>
+          <p>Toca una cancha en el mapa o en la lista para ver cómo llegar.</p>
+          <div className="portada-acciones">
+            <Link className="boton boton--acento" href="/asistente">
+              Pregúntale al asistente
+            </Link>
+            <span>¿No sabes cuál elegir? Dile el día, la hora y el barrio.</span>
+          </div>
         </div>
         <Suspense fallback={<div className="mapa mapa--cargando">Cargando canchas…</div>}>
           <Buscador searchParams={searchParams} />
