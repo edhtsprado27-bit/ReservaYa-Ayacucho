@@ -1,6 +1,6 @@
 # Plan de trabajo
 
-> **Proyecto:** ReservaYa Ayacucho · **Metodología:** iteraciones cortas con Spec-Driven Development · **Versión:** 2.2 (22/11/2026)
+> **Proyecto:** ReservaYa Ayacucho · **Metodología:** iteraciones cortas con Spec-Driven Development · **Versión:** 2.3 (01/12/2026)
 
 ---
 
@@ -32,7 +32,8 @@
 | 9 | Servicios, usuarios y WhatsApp | HU01, HU02, HU11, HU12 | Servicios del local y filtro del mapa (RF01, RF03), gestión de usuarios (RF08), contacto y ayuda por WhatsApp con enlaces `wa.me` (RF15, ADR-014) (spec 012) | Hecho (Sprint 2) |
 | 10 | Asistente con IA | HU08 | Chat que entiende lo que pide el jugador, muestra locales con horas libres reales y un enlace para reservarlas, y responde dudas; reglas primero e IA de OpenRouter solo cuando hace falta, con cupo diario (RF09, ADR-015) (spec 013) | Hecho (Sprint 2) |
 | 11 | Dominio, CDN y avisos por correo | HU10 | Dominio propio `reservaya-ayacucho.app` (Name.com, GitHub Student Pack) con DNS directo a la CDN de Vercel (ADR-016) · correos de confirmación, rechazo, cancelación y recordatorio (RF10) | Dominio y CDN hechos (26/11/2026); correos siguiente |
-| 12 | Preparar la prueba piloto | — | Copia de seguridad semanal, comprobada y cifrada, con GitHub Actions (ADR-017, spec 015, EQ-06) · política de privacidad y términos | Respaldo hecho (26/11/2026); privacidad siguiente |
+| 12 | Preparar la prueba piloto | — | Copia de seguridad semanal, comprobada y cifrada, con GitHub Actions (ADR-017, spec 015, EQ-06) · política de privacidad y términos | Respaldo listo (26/11/2026), pausado hasta la prueba piloto: falta corregir la contraseña de la base en el secreto de GitHub; privacidad siguiente |
+| 13 | Interfaz «Deportivo y vivo» | Todas | Rediseño de las 13 pantallas con colores y formas de cancha: tableros de título, acción principal en lima, grilla y barra de reserva tipo marcador, login 3D en verde, contraste AA y toques de 44 px (AC06, spec 016, `docs/03-diseño-de-software/guia-de-estilo-ui.md`) | Hecho (01/12/2026) |
 
 ---
 

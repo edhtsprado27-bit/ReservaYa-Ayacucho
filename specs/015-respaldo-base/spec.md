@@ -1,6 +1,6 @@
 # 015 · Copia de seguridad semanal de la base de datos
 
-> **Estado:** implementado (paso 12) · **Fecha:** 26/11/2026 · **Para:** la prueba piloto con locales reales  
+> **Estado:** implementado (paso 12), **pausado** hasta la prueba piloto · **Fecha:** 26/11/2026 · **Para:** la prueba piloto con locales reales  
 > **Decisión:** ADR-017 · **Escenario de calidad:** EQ-06 (Recuperabilidad)
 
 ## 1. Historias
@@ -42,11 +42,12 @@ Se sigue el workflow de respaldo de la documentación de Supabase («Automated b
 | 4 | Restaurar en una base vacía con `psql --single-transaction` | Restaurado sin errores; 3 reservas | ✔ (sandbox) |
 | 5 | Archivos sin cifrar después del paso de cifrado | No queda ninguno | ✔ (sandbox) |
 | 6 | Falta un secreto o la cadena no es del pooler | La ejecución falla con un mensaje que dice qué falta | ✔ (revisado) |
-| 7 | Primera ejecución manual en GitHub con la base real | Verde, resumen con filas y artifact `reservaya-respaldo-AAAA-MM-DD.tar.gz.gpg` | Pendiente del usuario |
+| 7 | Primera ejecución manual en GitHub con la base real | Verde, resumen con filas y artifact `reservaya-respaldo-AAAA-MM-DD.tar.gz.gpg` | Falló: «password authentication failed». Workflow desactivado; se retoma antes de la prueba piloto |
 
 ## 5. Tareas
 
 - [x] Workflow `respaldo.yml`
 - [x] ADR-017, EQ-06, guía de despliegue y plan de trabajo
 - [ ] Crear los secretos `SUPABASE_DB_URL` y `BACKUP_PASSPHRASE` en GitHub (usuario)
-- [ ] Primera ejecución manual y prueba de descifrado (usuario)
+- [ ] Corregir la contraseña en `SUPABASE_DB_URL`, reactivar el workflow y repetir la primera ejecución (usuario, antes de la prueba piloto)
+- [ ] Prueba de descifrado (usuario)
