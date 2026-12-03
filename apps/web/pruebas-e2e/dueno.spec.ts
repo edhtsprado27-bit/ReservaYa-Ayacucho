@@ -5,6 +5,12 @@ import { abrirComo, abrirGrilla, mananaLima, principal, sesionDe, turno } from "
 
 test.use({ storageState: sesionDe("dueno") });
 
+/** Texto del mensaje de un enlace wa.me */
+const textoDeWhatsApp = (href: string | null) => {
+  expect(href).toMatch(/^https:\/\/wa\.me\/51955444333\?text=/);
+  return decodeURIComponent(href!.split("?text=")[1]);
+};
+
 const fila = (page: Page, hora: string) =>
   principal(page).locator(".fila-agenda", { has: page.locator(".fila-hora", { hasText: new RegExp(`^${hora}`) }) });
 
@@ -31,6 +37,13 @@ test("agenda: anota una reserva por teléfono, cobra el saldo y la cancela por l
     await expect(principal(page).getByRole("status")).toContainText("Reserva de Carlos Huamán guardada");
     await expect(fila(page, "10:00")).toContainText("Confirmada");
     await expect(fila(page, "10:00")).toContainText("Falta S/ 20");
+    // RF10: recordatorio por WhatsApp con el mensaje ya escrito
+    const recordar = fila(page, "10:00").getByRole("link", { name: "Recordar por WhatsApp" });
+    await expect(recordar).toHaveAttribute("href", /^https:\/\/wa\.me\/51955444333\?text=/);
+    expect(textoDeWhatsApp(await recordar.getAttribute("href"))).toBe(
+      "Hola Carlos, te recordamos tu partido en Complejo Los Andes: mañana, de 10:00 a 11:00. " +
+        "Tu código es " + (await fila(page, "10:00").locator(".codigo").innerText()).trim() + ". Falta pagar S/ 20 en el local. ¡Te esperamos!",
+    );
   });
 
   await test.step("un jugador ya no puede reservar esa hora", async () => {
@@ -55,6 +68,11 @@ test("agenda: anota una reserva por teléfono, cobra el saldo y la cancela por l
     await principal(page).getByRole("button", { name: "Lluvia" }).click();
     await cancelar.click();
     await expect(fila(page, "10:00")).toContainText("Libre");
+    // RF10: el dueño avisa la cancelación por WhatsApp (ya pagó: se acuerda la devolución)
+    const avisar = principal(page).getByRole("link", { name: "Avisar al jugador por WhatsApp" });
+    const mensaje = textoDeWhatsApp(await avisar.getAttribute("href"));
+    expect(mensaje).toMatch(/^Hola Carlos, lo sentimos: cancelamos tu reserva RY-\w+ en Complejo Los Andes \(mañana, de 10:00 a 11:00\)\./);
+    expect(mensaje).toContain("Motivo: Lluvia. Ya pagaste S/ 40: respóndenos para acordar la devolución");
   });
 });
 

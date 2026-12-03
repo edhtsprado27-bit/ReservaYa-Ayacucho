@@ -68,6 +68,12 @@ test("un visitante se registra, reserva, paga el adelanto y el dueño lo confirm
     await expect(tarjeta.locator("img").first()).toBeVisible(); // captura con enlace firmado
     await tarjeta.getByRole("button", { name: "Confirmar pago" }).click();
     await expect(principal(dueno).locator(".tarjeta-pago", { hasText: codigo })).toHaveCount(0);
+    // RF10: el aviso al jugador va por WhatsApp con el mensaje ya escrito
+    const avisar = principal(dueno).getByRole("link", { name: "Avisar al jugador por WhatsApp" });
+    await expect(avisar).toHaveAttribute("href", /^https:\/\/wa\.me\/51987111222\?text=/);
+    const mensaje = decodeURIComponent((await avisar.getAttribute("href"))!.split("?text=")[1]);
+    expect(mensaje).toContain(`Hola Jugador, tu reserva ${codigo} en Complejo Los Andes para el`);
+    expect(mensaje).toContain("de 19:00 a 20:00 está confirmada. El resto (S/ 40) lo pagas en el local.");
     await contexto.close();
   });
 

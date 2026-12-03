@@ -10,6 +10,7 @@ import { validarPedido } from "@/modules/reservas/dominio/pedido-reserva";
 import { esActiva, ESTADO_TEXTO } from "@/modules/reservas/dominio/reserva";
 import type { ReservasRepositorio } from "@/modules/reservas/dominio/reservas.repositorio";
 import {
+  cuandoTexto,
   diasParaElegir,
   duracionTexto,
   esFechaValida,
@@ -97,6 +98,14 @@ describe("fechas en hora de Ayacucho (UTC-5)", () => {
     expect(rangoTexto(pedidoValido.inicio, pedidoValido.fin)).toMatch(/19:00 – 21:00$/);
     // la coma después del día depende de la versión de ICU de Node
     expect(fechaLarga(pedidoValido.inicio)).toMatch(/^Martes,? 1 de diciembre$/);
+  });
+
+  it("dice cuándo es el partido para los mensajes de WhatsApp (RF10)", () => {
+    const { inicio, fin } = pedidoValido; // martes 1 de diciembre, 19:00 a 21:00
+    expect(cuandoTexto(inicio, fin, "2026-12-01")).toBe("hoy, de 19:00 a 21:00");
+    expect(cuandoTexto(inicio, fin, "2026-11-30")).toBe("mañana, de 19:00 a 21:00");
+    expect(cuandoTexto(inicio, fin, "2026-11-28")).toBe("el martes 1 de diciembre, de 19:00 a 21:00");
+    expect(cuandoTexto(inicio, fin)).toBe("el martes 1 de diciembre, de 19:00 a 21:00");
   });
 });
 

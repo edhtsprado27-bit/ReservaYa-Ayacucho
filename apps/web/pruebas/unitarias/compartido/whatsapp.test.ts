@@ -39,4 +39,48 @@ describe("enlaces de WhatsApp", () => {
     expect(m.adminAlDueno(null, "Los Andes")).toMatch(/^Hola, te escribimos/);
     expect(m.adminAUsuario("Pedro Rojas")).toBe("Hola Pedro, te escribimos del equipo de ReservaYa Ayacucho.");
   });
+
+  describe("avisos de la reserva (RF10)", () => {
+    const m = MENSAJES_WHATSAPP;
+    const cuando = "el miércoles 2 de diciembre, de 19:00 a 20:00";
+
+    it("confirmación: con el saldo que falta o sin él", () => {
+      expect(m.reservaConfirmada("Ana Torres", "Complejo Los Andes", "RY-4K7P", cuando, "S/ 40")).toBe(
+        "Hola Ana, tu reserva RY-4K7P en Complejo Los Andes para el miércoles 2 de diciembre, de 19:00 a 20:00 está confirmada. " +
+          "El resto (S/ 40) lo pagas en el local. Muestra tu código al llegar. ¡Te esperamos!",
+      );
+      expect(m.reservaConfirmada(null, "Los Andes", "RY-1", "hoy, de 19:00 a 20:00", null)).toBe(
+        "Hola, tu reserva RY-1 en Los Andes para hoy, de 19:00 a 20:00 está confirmada. Muestra tu código al llegar. ¡Te esperamos!",
+      );
+    });
+
+    it("rechazo: con el motivo y el enlace a la reserva", () => {
+      expect(m.pagoRechazado("Ana Torres", "Los Andes", "RY-1", "No me llegó el pago.", "https://www.reservaya-ayacucho.app/reservas/abc")).toBe(
+        "Hola Ana, revisamos el pago de tu reserva RY-1 en Los Andes y no lo pudimos confirmar: No me llegó el pago. " +
+          "Puedes enviar otra captura desde tu reserva mientras siga apartada: https://www.reservaya-ayacucho.app/reservas/abc",
+      );
+      expect(m.pagoRechazado(null, "Los Andes", "RY-1", "  La captura no es válida  ", null)).toMatch(
+        /^Hola, revisamos .*: La captura no es válida\. Puedes enviar otra captura desde tu reserva mientras siga apartada\.$/,
+      );
+    });
+
+    it("cancelación del local: con devolución si ya pagó", () => {
+      expect(m.reservaCancelada("Carlos Huamán", "Los Andes", "RY-9", "mañana, de 10:00 a 11:00", "Lluvia", "S/ 40")).toBe(
+        "Hola Carlos, lo sentimos: cancelamos tu reserva RY-9 en Los Andes (mañana, de 10:00 a 11:00). Motivo: Lluvia. " +
+          "Ya pagaste S/ 40: respóndenos para acordar la devolución o pasar tu partido a otra hora.",
+      );
+      expect(m.reservaCancelada(null, "Los Andes", "RY-9", cuando, "Mantenimiento.", null)).toMatch(
+        /Motivo: Mantenimiento\. Si quieres, respóndenos y te buscamos otra hora\.$/,
+      );
+    });
+
+    it("recordatorio antes del partido", () => {
+      expect(m.recordatorio("Ana Torres", "Los Andes", "RY-1", "hoy, de 19:00 a 20:00", "S/ 40")).toBe(
+        "Hola Ana, te recordamos tu partido en Los Andes: hoy, de 19:00 a 20:00. Tu código es RY-1. Falta pagar S/ 40 en el local. ¡Te esperamos!",
+      );
+      expect(m.recordatorio("  ", "Los Andes", "RY-1", "hoy, de 19:00 a 20:00", null)).toBe(
+        "Hola, te recordamos tu partido en Los Andes: hoy, de 19:00 a 20:00. Tu código es RY-1. ¡Te esperamos!",
+      );
+    });
+  });
 });
