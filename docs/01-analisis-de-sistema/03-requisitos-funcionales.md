@@ -13,7 +13,7 @@
 | RF07 | El sistema debe permitir consultar y cancelar las reservas realizadas y ver su estado. |
 | RF08 | El sistema debe permitir al administrador aprobar o rechazar canchas y gestionar usuarios. |
 | RF09 | El sistema debe ofrecer un asistente con IA para recomendaciones y soporte: entiende lo que escribe el jugador (deporte, distrito, local, día, hora, servicios, precio), le muestra locales con horas libres reales y un enlace para reservarlas, y responde dudas sobre reservas y pagos. La IA (OpenRouter) solo interpreta el mensaje cuando las reglas no bastan, con un cupo diario; los locales y horarios salen siempre de la base (ADR-015). |
-| RF10 | El sistema debe notificar por correo la confirmación, el rechazo o la cancelación de una reserva, y enviar un recordatorio antes del partido. |
+| RF10 | El sistema debe avisar al jugador la confirmación, el rechazo o la cancelación de su reserva y recordarle el partido: el cambio se ve en «Mi cuenta» y en su reserva, y el dueño le envía el aviso por WhatsApp con un toque y el mensaje ya escrito (fecha, hora, código, motivo y saldo). Se usan enlaces `wa.me`, sin correo ni la API de pago de WhatsApp (ADR-014). |
 | RF11 | El sistema debe mostrar los locales en un mapa y permitir buscar las canchas más cercanas a la ubicación del jugador. |
 | RF12 | El sistema debe permitir abrir la ruta hasta el local en Google Maps o Waze. |
 | RF13 | El sistema debe guardar las coordenadas del local a partir del punto que el dueño marca en el mapa. |

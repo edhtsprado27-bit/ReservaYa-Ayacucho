@@ -1,6 +1,6 @@
 # Pruebas automatizadas
 
-> **Proyecto:** ReservaYa Ayacucho · **Herramientas:** Jest 29 (con `next/jest`), Playwright, GitHub Actions · **Versión:** 1.3 (22/11/2026)  
+> **Proyecto:** ReservaYa Ayacucho · **Herramientas:** Jest 29 (con `next/jest`), Playwright, GitHub Actions · **Versión:** 1.4 (01/12/2026)  
 > **Specs:** `specs/007-api-documentada-y-pruebas/spec.md`, `specs/011-pruebas-e2e/spec.md`, `specs/012-servicios-usuarios-whatsapp/spec.md`, `specs/013-asistente-ia/spec.md`
 
 ---
@@ -33,7 +33,7 @@ Las pruebas siguen las capas de Clean Architecture. Como los casos de uso recibe
 |---|---|---|---|
 | Unitaria · dominio | `unitarias/pagos/verificar.test.ts` | Revisión de lo que lee la IA: nombres abreviados, fechas en hora de Perú, montos, n.º de operación, JSON de la IA | 19 |
 | Unitaria · dominio | `unitarias/pagos/imagen-y-textos.test.ts` | Tipo real de la imagen (JPG, PNG, WEBP) y textos para el jugador | 5 |
-| Unitaria · dominio + aplicación | `unitarias/reservas/reservas.test.ts` | `validarPedido`, estados, fechas en hora de Ayacucho y casos de uso de reservas | 19 |
+| Unitaria · dominio + aplicación | `unitarias/reservas/reservas.test.ts` | `validarPedido`, estados, fechas en hora de Ayacucho (también para los mensajes de WhatsApp) y casos de uso de reservas | 20 |
 | Unitaria · dominio + aplicación | `unitarias/catalogo/catalogo.test.ts` | Reglas de la cancha, distancias, validación, caché del catálogo (Decorator) y casos de uso | 17 |
 | Unitaria · dominio | `unitarias/catalogo/servicios.test.ts` | Servicios del local: lista igual a la tabla `amenities`, orden y filtro del mapa | 4 |
 | Unitaria · dominio + aplicación | `unitarias/agenda/agenda.test.ts` | Agenda del dueño: saldo, acciones posibles, filas por cancha, turnos libres, resumen del día, WhatsApp, validaciones y casos de uso | 30 |
@@ -46,7 +46,7 @@ Las pruebas siguen las capas de Clean Architecture. Como los casos de uso recibe
 | Unitaria · aplicación | `unitarias/pagos/enviar-comprobante.test.ts` | Caso de uso principal de pagos con puertos falsos: cada error y el camino feliz | 7 |
 | Unitaria · aplicación | `unitarias/pagos/pagos-casos-de-uso.test.ts` | Revisión del dueño, enlaces firmados, datos de Yape/Plin | 6 |
 | Unitaria · compartido | `unitarias/compartido/errores.test.ts` | Códigos de error y traducción de errores de Supabase | 14 |
-| Unitaria · compartido | `unitarias/compartido/whatsapp.test.ts` | Enlaces `wa.me` con el mensaje ya escrito (RF15) | 4 |
+| Unitaria · compartido | `unitarias/compartido/whatsapp.test.ts` | Enlaces `wa.me` con el mensaje ya escrito (RF15) y avisos de la reserva: confirmación, rechazo, cancelación y recordatorio (RF10) | 8 |
 | Unitaria · infraestructura | `unitarias/infraestructura/repositorios.test.ts` | Qué función de PostgreSQL llama cada repositorio, con qué parámetros y cómo convierte filas y errores | 19 |
 | Unitaria · infraestructura | `unitarias/infraestructura/openrouter-lector.test.ts` | Adaptador de IA: modelo de respaldo, demora, modelos gratis y de pago | 6 |
 | Unitaria · infraestructura | `unitarias/infraestructura/asistente-infra.test.ts` | Intérprete de OpenRouter (instrucciones, historial, máximo 2 modelos, respaldo), cliente `pedirJSON`, cupo y registro en Supabase, uso del día y límite de mensajes por IP | 15 |
@@ -55,22 +55,22 @@ Las pruebas siguen las capas de Clean Architecture. Como los casos de uso recibe
 | Unitaria · infraestructura | `unitarias/infraestructura/locales-repositorio.test.ts` | Repositorio de locales (incluye servicios), renovación de cachés (Decorator) y llamadas a la API desde el navegador | 24 |
 | Integración · API | `integracion/api.test.ts` | Las 24 rutas `/api` reales (presentación → caso de uso → repositorio) con Supabase falso: códigos HTTP, cabeceras de caché, errores; el asistente con y sin IA (fetch simulado) y el límite de 20 mensajes por minuto | 66 |
 | Integración · contrato | `integracion/openapi.test.ts` | `openapi.yaml` describe exactamente las rutas del código | 3 |
-| **Total** | **24 archivos** | | **379** |
+| **Total** | **24 archivos** | | **384** |
 
 ---
 
 ## 4. Resultados
 
-Ejecución del 22/11/2026: **379 de 379 pruebas pasan** en aproximadamente 4 segundos.
+Ejecución del 01/12/2026: **384 de 384 pruebas pasan** en aproximadamente 4 segundos.
 
 ### Cobertura
 
 | Métrica | % | Cubiertas |
 |---|---|---|
-| Líneas | **99,33 %** | 1789 / 1801 |
-| Sentencias | 97,08 % | 2267 / 2335 |
-| Funciones | 96,98 % | 515 / 531 |
-| Ramas | 93,27 % | 1165 / 1249 |
+| Líneas | **99,33 %** | 1801 / 1813 |
+| Sentencias | 97,10 % | 2280 / 2348 |
+| Funciones | 97,02 % | 522 / 538 |
+| Ramas | 93,45 % | 1186 / 1269 |
 
 Mínimo exigido en `jest.config.mjs`: 80 % de líneas, sentencias y funciones y 70 % de ramas. Si la cobertura baja de eso, la prueba falla.
 

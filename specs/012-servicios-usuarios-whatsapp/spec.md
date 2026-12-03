@@ -85,5 +85,5 @@ Probados con PostgreSQL 16 (esquema real + migraciones 004 a 012), Jest y el nav
 - [x] Pantallas: servicios del local, filtro "Con:", `/admin/usuarios`, WhatsApp de ayuda, `/cuenta-suspendida`
 - [x] RF15 en `docs/01-analisis-de-sistema/03-requisitos-funcionales.md` y ADR-014
 - [x] Pruebas unitarias, de integración y E2E
-- [ ] Avisos automáticos por correo (RF10): confirmación, rechazo, cancelación, suspensión
+- [x] Avisos de RF10 (confirmación, rechazo, cancelación y recordatorio): por WhatsApp en vez de correo (spec 017). La suspensión se avisa con «WhatsApp» desde `/admin/usuarios`
 - [ ] Asistente con IA (RF09)

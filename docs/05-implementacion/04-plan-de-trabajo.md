@@ -12,7 +12,7 @@
 | 2. Arquitectura y diseño | Markdown + Mermaid | Arquitectura, patrones, SOLID y modelo C4 (`docs/02` a `docs/04`) | Hecho; actualizado en el Sprint 2 para reflejar el código |
 | 3. Modelo de datos | SQL en Supabase | Esquema inicial y migraciones (`database/`) | Hecho |
 | 4. Desarrollo | VS Code + GitHub, Spec-Driven Development (`specs/`) | Código en `apps/web` organizado por módulos y capas | Primera versión funcional publicada (Sprint 2) |
-| 5. Pruebas | Jest, Playwright, GitHub Actions, k6 | Pruebas unitarias, de integración y E2E con cobertura y CI (`docs/06`); pruebas de carga | Hecho: 379 pruebas de Jest, 23 E2E y k6 |
+| 5. Pruebas | Jest, Playwright, GitHub Actions, k6 | Pruebas unitarias, de integración y E2E con cobertura y CI (`docs/06`); pruebas de carga | Hecho: 384 pruebas de Jest, 23 E2E y k6 |
 | 6. Despliegue | Vercel, Supabase, Upstash, Cloudflare | Sistema publicado (`docs/05/03`) | Publicado en Vercel con dominio propio `www.reservaya-ayacucho.app` (ADR-016); Redis pospuesto (ADR-013) |
 
 ---
@@ -31,9 +31,10 @@
 | 8 | Paneles del dueño y del admin | HU02, HU06, HU07 | Agenda del dueño (spec 009), precios, horarios y reglas desde la web, locales del admin (spec 010), pruebas E2E en el CI (spec 011) | Hecho (Sprint 2) |
 | 9 | Servicios, usuarios y WhatsApp | HU01, HU02, HU11, HU12 | Servicios del local y filtro del mapa (RF01, RF03), gestión de usuarios (RF08), contacto y ayuda por WhatsApp con enlaces `wa.me` (RF15, ADR-014) (spec 012) | Hecho (Sprint 2) |
 | 10 | Asistente con IA | HU08 | Chat que entiende lo que pide el jugador, muestra locales con horas libres reales y un enlace para reservarlas, y responde dudas; reglas primero e IA de OpenRouter solo cuando hace falta, con cupo diario (RF09, ADR-015) (spec 013) | Hecho (Sprint 2) |
-| 11 | Dominio, CDN y avisos por correo | HU10 | Dominio propio `reservaya-ayacucho.app` (Name.com, GitHub Student Pack) con DNS directo a la CDN de Vercel (ADR-016) · correos de confirmación, rechazo, cancelación y recordatorio (RF10) | Dominio y CDN hechos (26/11/2026); correos siguiente |
+| 11 | Dominio y CDN | — | Dominio propio `reservaya-ayacucho.app` (Name.com, GitHub Student Pack) con DNS directo a la CDN de Vercel (ADR-016). Los avisos de RF10, que estaban aquí por correo, pasaron a la iteración 14 por WhatsApp | Hecho (26/11/2026) |
 | 12 | Preparar la prueba piloto | — | Copia de seguridad semanal, comprobada y cifrada, con GitHub Actions (ADR-017, spec 015, EQ-06) · política de privacidad y términos | Respaldo listo (26/11/2026), pausado hasta la prueba piloto: falta corregir la contraseña de la base en el secreto de GitHub; privacidad siguiente |
 | 13 | Interfaz «Deportivo y vivo» | Todas | Rediseño de las 13 pantallas con colores y formas de cancha: tableros de título, acción principal en lima, grilla y barra de reserva tipo marcador, login 3D en verde, contraste AA y toques de 44 px (AC06, spec 016, `docs/03-diseño-de-software/guia-de-estilo-ui.md`) | Hecho (01/12/2026) |
+| 14 | Avisos por WhatsApp | HU05, HU06, HU10 | Al confirmar o rechazar un pago y al cancelar desde la agenda, botón «Avisar al jugador por WhatsApp» con el mensaje ya escrito; «Recordar por WhatsApp» en las reservas confirmadas que aún no empiezan (RF10, ADR-014, spec 017) | Hecho (01/12/2026) |
 
 ---
 
@@ -47,8 +48,8 @@
 | Mis reservas | Jugador | Estado de cada reserva, cancelar, cómo llegar |
 | Asistente | Jugador | Chat (`/asistente`): pedir una cancha escribiendo («fútbol en Carmen Alto mañana a las 7»), locales con horas libres que abren la grilla con esa hora elegida, dudas frecuentes y sugerencias |
 | Mis locales | Dueño | Registro con mapa para marcar la ubicación, canchas, horarios y tarifas |
-| Agenda | Dueño | Reservas del día por cancha |
-| Pagos por revisar | Dueño | Comprobante, lo que leyó la IA y botones Aprobar / Rechazar |
+| Agenda | Dueño | Reservas del día por cancha; «Recordar por WhatsApp» y aviso al jugador cuando el local cancela |
+| Pagos por revisar | Dueño | Comprobante, lo que leyó la IA, botones Confirmar / Rechazar y «Avisar al jugador por WhatsApp» |
 | Panel | Administrador | Locales por aprobar, locales publicados, usuarios (`/admin/usuarios`), WhatsApp de ayuda, uso de la IA del día; estadísticas pendientes |
 
 ---

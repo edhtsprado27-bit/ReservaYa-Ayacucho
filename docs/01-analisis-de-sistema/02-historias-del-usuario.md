@@ -11,6 +11,6 @@
 | HU07 | Como administrador, quiero aprobar las canchas nuevas, para que solo se publiquen locales verificados. |
 | HU08 | Como jugador, quiero consultar a un asistente inteligente escribiendo como hablo (por ejemplo «fútbol en Carmen Alto mañana a las 7 con duchas»), para recibir locales con esa hora libre y reservarla con un toque, y resolver mis dudas sobre reservas y pagos. |
 | HU09 | Como jugador, quiero ver las canchas en un mapa y abrir la ruta en Google Maps o Waze, para encontrar la más cercana y llegar sin perderme. |
-| HU10 | Como jugador, quiero recibir la confirmación y un recordatorio de mi reserva, para no olvidar mi partido. |
+| HU10 | Como jugador, quiero recibir por WhatsApp la confirmación de mi reserva (o el motivo si la rechazan o cancelan) y un recordatorio, para no olvidar mi partido. |
 | HU11 | Como jugador, quiero escribir por WhatsApp al local o a la ayuda de la plataforma con el mensaje ya escrito (con mi código de reserva cuando corresponde), para resolver mis dudas rápido sin buscar el número. |
 | HU12 | Como administrador, quiero gestionar las cuentas (cambiar entre jugador y dueño, suspender con motivo y reactivar) y el número de WhatsApp de ayuda, para mantener la plataforma segura y que los usuarios sepan a dónde escribir. |

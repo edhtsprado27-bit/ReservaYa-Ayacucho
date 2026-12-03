@@ -81,6 +81,6 @@ Mostrar **ReservaYa Ayacucho como una sola caja**: quiénes lo usan y con qué s
 
 | Tema                    | Detalle                                                                                                       |
 |-------------------------|---------------------------------------------------------------------------------------------------------------|
-| Avisos de reservas      | Hoy la cuenta usa el correo de Supabase Auth. Los avisos automáticos de reservas irán por correo (RF10) como sistema externo; WhatsApp queda solo como enlaces (ADR-014) |
+| Avisos de reservas      | Resuelto el 01/12/2026: los avisos de RF10 van por WhatsApp con enlaces `wa.me` que envía el dueño (ADR-014, spec 017). No se agrega un servicio de correo; Supabase Auth solo envía los correos de la cuenta |
 
 ---
