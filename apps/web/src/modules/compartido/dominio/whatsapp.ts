@@ -1,4 +1,4 @@
-// Enlaces de WhatsApp (RF15). Son enlaces wa.me: abren el chat en el celular o
+// Enlaces de WhatsApp (RF15) y avisos de la reserva (RF10). Son enlaces wa.me: abren el chat en el celular o
 // en WhatsApp Web con el mensaje ya escrito. No usan la API de WhatsApp, no
 // necesitan cuenta de empresa y no cuestan nada.
 // Capa: dominio (funciones puras, se usan en el navegador y en el servidor).
@@ -15,6 +15,14 @@ export function enlaceWhatsApp(telefono: string | null | undefined, texto?: stri
   if (!d) return null;
   return `https://wa.me/51${d}${texto ? `?text=${encodeURIComponent(texto)}` : ""}`;
 }
+
+/** "Hola Ana" (solo el primer nombre) o "Hola" */
+const saludo = (nombre: string | null | undefined) => {
+  const primero = (nombre ?? "").trim().split(/\s+/)[0];
+  return primero ? `Hola ${primero}` : "Hola";
+};
+/** Quita el punto final para poder seguir la oración */
+const sinPuntoFinal = (texto: string) => texto.trim().replace(/[.\s]+$/, "");
 
 // Mensajes que ya van escritos al abrir el chat (la persona puede cambiarlos)
 export const MENSAJES_WHATSAPP = {
@@ -38,4 +46,24 @@ export const MENSAJES_WHATSAPP = {
     `Hola${dueno ? ` ${dueno.split(" ")[0]}` : ""}, te escribimos del equipo de ReservaYa Ayacucho por tu local ${local}.`,
   /** Admin -> cualquier cuenta */
   adminAUsuario: (nombre: string) => `Hola ${nombre.split(" ")[0]}, te escribimos del equipo de ReservaYa Ayacucho.`,
+
+  // Avisos de la reserva (RF10). `cuando` sale de cuandoTexto(); los montos ya con soles()
+  /** Dueño -> jugador, al confirmar el pago del adelanto */
+  reservaConfirmada: (jugador: string | null, local: string, codigo: string, cuando: string, falta: string | null) =>
+    `${saludo(jugador)}, tu reserva ${codigo} en ${local} para ${cuando} está confirmada. ` +
+    `${falta ? `El resto (${falta}) lo pagas en el local. ` : ""}Muestra tu código al llegar. ¡Te esperamos!`,
+  /** Dueño -> jugador, al rechazar el pago (puede enviar otra captura mientras siga apartada) */
+  pagoRechazado: (jugador: string | null, local: string, codigo: string, motivo: string, enlace: string | null) =>
+    `${saludo(jugador)}, revisamos el pago de tu reserva ${codigo} en ${local} y no lo pudimos confirmar: ${sinPuntoFinal(motivo)}. ` +
+    `Puedes enviar otra captura desde tu reserva mientras siga apartada${enlace ? `: ${enlace}` : "."}`,
+  /** Dueño -> jugador, cuando el local cancela la reserva */
+  reservaCancelada: (jugador: string | null, local: string, codigo: string, cuando: string, motivo: string, pagado: string | null) =>
+    `${saludo(jugador)}, lo sentimos: cancelamos tu reserva ${codigo} en ${local} (${cuando}). Motivo: ${sinPuntoFinal(motivo)}. ` +
+    (pagado
+      ? `Ya pagaste ${pagado}: respóndenos para acordar la devolución o pasar tu partido a otra hora.`
+      : "Si quieres, respóndenos y te buscamos otra hora."),
+  /** Dueño -> jugador, recordatorio antes del partido */
+  recordatorio: (jugador: string | null, local: string, codigo: string, cuando: string, falta: string | null) =>
+    `${saludo(jugador)}, te recordamos tu partido en ${local}: ${cuando}. Tu código es ${codigo}.` +
+    `${falta ? ` Falta pagar ${falta} en el local.` : ""} ¡Te esperamos!`,
 };

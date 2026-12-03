@@ -13,7 +13,8 @@ import {
   type PagoPorRevisar,
 } from "@/modules/pagos/dominio/pago";
 import { enlaceWhatsApp, MENSAJES_WHATSAPP } from "@/modules/compartido/dominio/whatsapp";
-import { fechaLarga, horaLima, soles } from "@/modules/reservas/dominio/tiempo";
+import { cuandoTexto, fechaLarga, horaLima, soles } from "@/modules/reservas/dominio/tiempo";
+import AvisoPanel, { type AvisoDelPanel } from "./AvisoPanel";
 
 const MOTIVOS = ["No me llegó el pago", "El monto está incompleto", "La captura no es válida"];
 
@@ -44,7 +45,7 @@ export default function RevisionPagos({ inicial }: { inicial: PagoPorRevisar[] }
   const [trabajando, setTrabajando] = useState<string | null>(null);
   const [rechazando, setRechazando] = useState<string | null>(null);
   const [motivo, setMotivo] = useState("");
-  const [aviso, setAviso] = useState<{ error: boolean; texto: string } | null>(null);
+  const [aviso, setAviso] = useState<AvisoDelPanel>(null);
 
   async function revisar(p: PagoPorRevisar, accion: "confirmar" | "rechazar") {
     setTrabajando(p.pagoId);
@@ -61,6 +62,13 @@ export default function RevisionPagos({ inicial }: { inicial: PagoPorRevisar[] }
       if (json?.codigo === "PAGO_YA_REVISADO") router.refresh();
       return;
     }
+    // Aviso al jugador por WhatsApp con el mensaje ya escrito (RF10)
+    const cuando = cuandoTexto(p.inicio, p.fin);
+    const falta = p.total - p.adelanto;
+    const mensaje =
+      accion === "confirmar"
+        ? MENSAJES_WHATSAPP.reservaConfirmada(p.jugador, p.local, p.codigo, cuando, falta > 0 ? soles(falta) : null)
+        : MENSAJES_WHATSAPP.pagoRechazado(p.jugador, p.local, p.codigo, motivo, `${window.location.origin}/reservas/${p.reservaId}`);
     setLista((l) => l.filter((x) => x.pagoId !== p.pagoId));
     setRechazando(null);
     setMotivo("");
@@ -70,17 +78,14 @@ export default function RevisionPagos({ inicial }: { inicial: PagoPorRevisar[] }
         accion === "confirmar"
           ? `Reserva ${p.codigo} confirmada.`
           : `Pago de ${p.codigo} rechazado. El jugador tiene unos minutos para enviar otra captura.`,
+      whatsapp: enlaceWhatsApp(p.telefonoJugador, mensaje),
     });
     router.refresh();
   }
 
   return (
     <>
-      {aviso && (
-        <p className={`aviso${aviso.error ? " aviso--error" : ""}`} role="status">
-          {aviso.texto}
-        </p>
-      )}
+      <AvisoPanel aviso={aviso} />
       {lista.length === 0 ? (
         <p className="meta">No hay pagos esperando tu revisión.</p>
       ) : (

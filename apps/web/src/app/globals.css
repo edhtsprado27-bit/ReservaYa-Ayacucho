@@ -141,6 +141,9 @@ button, input { font: inherit; color: inherit; }
 .etiqueta--revision { background: #fff1d6; color: #7a4b00; }
 .popup-revision { font-size: 12px; font-weight: 700; color: #7a4b00; }
 .aviso--error { background: #fde4e1; color: #8a1c10; }
+.aviso-accion { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.aviso-accion .boton { flex: none; }
+.aviso-accion a.boton--wsp, .revision-botones a.boton--wsp { color: #fff; text-decoration: none; }
 .aviso a { color: inherit; font-weight: 700; }
 .boton:disabled { opacity: .6; cursor: progress; }
 

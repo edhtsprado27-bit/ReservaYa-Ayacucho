@@ -50,6 +50,22 @@ export const fechaLarga = (d: Date | string) =>
 /** "Jueves 20 de noviembre · 19:00 – 21:00" */
 export const rangoTexto = (inicio: string, fin: string) => `${fechaLarga(inicio)} · ${horaLima(inicio)} – ${horaLima(fin)}`;
 
+/**
+ * Para los mensajes de WhatsApp (RF10): "hoy, de 19:00 a 20:00",
+ * "mañana, de 19:00 a 20:00" o "el jueves 20 de noviembre, de 19:00 a 20:00".
+ * Sin `hoy` siempre se escribe la fecha.
+ */
+export function cuandoTexto(inicio: string, fin: string, hoy?: string): string {
+  const dia = fechaLima(inicio);
+  const cuando =
+    hoy && dia === hoy
+      ? "hoy"
+      : hoy && dia === sumarDias(hoy, 1)
+        ? "mañana"
+        : `el ${fmtLargo.format(new Date(inicio)).replace(",", "")}`;
+  return `${cuando}, de ${horaLima(inicio)} a ${horaLima(fin)}`;
+}
+
 /** 90 -> "1 h 30 min" */
 export function minutosTexto(min: number) {
   const h = Math.floor(min / 60);

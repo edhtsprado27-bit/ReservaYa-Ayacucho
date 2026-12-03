@@ -26,8 +26,10 @@ import {
 } from "@/modules/agenda/dominio/agenda";
 import type { LocalDelDueno } from "@/modules/agenda/dominio/agenda.repositorio";
 import { llamarApi, type RespuestaApi } from "@/modules/compartido/presentacion/llamar-api";
+import { MENSAJES_WHATSAPP } from "@/modules/compartido/dominio/whatsapp";
 import { ESTADO_TEXTO } from "@/modules/reservas/dominio/reserva";
-import { fechaLarga, horaLima, minutosTexto, soles, sumarDias } from "@/modules/reservas/dominio/tiempo";
+import { cuandoTexto, fechaLarga, horaLima, minutosTexto, soles, sumarDias } from "@/modules/reservas/dominio/tiempo";
+import AvisoPanel, { type AvisoDelPanel } from "./AvisoPanel";
 
 type Props = { agenda: AgendaDia; locales: LocalDelDueno[]; hoy: string; canchaInicial?: string };
 
@@ -35,8 +37,6 @@ type Abierto =
   | { tipo: "reservar" | "bloquear"; inicio: string }
   | { tipo: "cobrar" | "cancelar"; reservaId: string }
   | null;
-
-type Aviso = { error: boolean; texto: string } | null;
 
 // Reloj por minuto (sin Date.now() en el render). En el servidor se usa la hora de la base.
 const suscribir = (aviso: () => void) => {
@@ -60,7 +60,7 @@ export default function AgendaDueno({ agenda, locales, hoy, canchaInicial }: Pro
   );
   const [abierto, setAbierto] = useState<Abierto>(null);
   const [enviando, setEnviando] = useState(false);
-  const [aviso, setAviso] = useState<Aviso>(null);
+  const [aviso, setAviso] = useState<AvisoDelPanel>(null);
 
   const cancha = agenda.canchas.find((c) => c.id === canchaId);
   const filas = cancha ? filasDeCancha(agenda, cancha.id, ahora) : [];
@@ -76,7 +76,7 @@ export default function AgendaDueno({ agenda, locales, hoy, canchaInicial }: Pro
     router.push(`/dueno/agenda?${q}`);
   };
 
-  async function hacer(accion: () => Promise<RespuestaApi>, exito: string) {
+  async function hacer(accion: () => Promise<RespuestaApi>, exito: string, whatsapp?: string | null) {
     setEnviando(true);
     setAviso(null);
     const r = await accion();
@@ -86,7 +86,7 @@ export default function AgendaDueno({ agenda, locales, hoy, canchaInicial }: Pro
       return;
     }
     setAbierto(null);
-    setAviso({ error: false, texto: exito });
+    setAviso({ error: false, texto: exito, whatsapp });
     router.refresh();
   }
 
@@ -193,11 +193,7 @@ export default function AgendaDueno({ agenda, locales, hoy, canchaInicial }: Pro
         </div>
       )}
 
-      {aviso && (
-        <p className={`aviso${aviso.error ? " aviso--error" : " aviso--ok"}`} role={aviso.error ? "alert" : "status"}>
-          {aviso.texto}
-        </p>
-      )}
+      <AvisoPanel aviso={aviso} />
 
       {!cancha ? (
         <p className="meta">Este local todavía no tiene canchas activas.</p>
@@ -227,6 +223,7 @@ export default function AgendaDueno({ agenda, locales, hoy, canchaInicial }: Pro
                 key={f.reserva.id}
                 r={f.reserva}
                 local={agenda.local.nombre}
+                hoy={hoy}
                 ahora={ahora}
                 abierto={abierto}
                 setAbierto={setAbierto}
@@ -255,7 +252,7 @@ type FilaLibreProps = {
   canchaId: string;
   minutosTurno: number;
   ahora: number;
-  hacer: (a: () => Promise<RespuestaApi>, exito: string) => Promise<void>;
+  hacer: (a: () => Promise<RespuestaApi>, exito: string, whatsapp?: string | null) => Promise<void>;
 };
 
 function FilaLibre(p: FilaLibreProps) {
@@ -462,6 +459,7 @@ function FilaBloqueo({
 type FilaReservaProps = {
   r: ReservaAgenda;
   local: string;
+  hoy: string;
   ahora: number;
   abierto: Abierto;
   setAbierto: (a: Abierto) => void;
@@ -470,11 +468,19 @@ type FilaReservaProps = {
   accionRapida: (r: ReservaAgenda, a: AccionReserva) => Promise<void>;
 };
 
-function FilaReserva({ r, local, ahora, abierto, setAbierto, enviando, hacer, accionRapida }: FilaReservaProps) {
+function FilaReserva({ r, local, hoy, ahora, abierto, setAbierto, enviando, hacer, accionRapida }: FilaReservaProps) {
   const acciones = accionesPosibles(r, ahora);
   const abiertoAqui = abierto && "reservaId" in abierto && abierto.reservaId === r.id ? abierto.tipo : null;
   const falta = saldo(r);
   const wa = enlaceWhatsApp(r.telefono, `Hola ${r.jugador ?? ""}, te escribimos de ${local} por tu reserva ${r.codigo}.`);
+  // Recordatorio antes del partido (RF10): solo reservas confirmadas que aún no empiezan
+  const recordar =
+    r.estado === "confirmed" && new Date(r.inicio).getTime() > ahora
+      ? enlaceWhatsApp(
+          r.telefono,
+          MENSAJES_WHATSAPP.recordatorio(r.jugador, local, r.codigo, cuandoTexto(r.inicio, r.fin, hoy), falta > 0 ? soles(falta) : null),
+        )
+      : null;
 
   return (
     <li className={`fila-agenda fila-agenda--reserva fila-agenda--${r.estado}`}>
@@ -519,7 +525,7 @@ function FilaReserva({ r, local, ahora, abierto, setAbierto, enviando, hacer, ac
         )}
       </div>
 
-      {!abiertoAqui && acciones.length > 0 && (
+      {!abiertoAqui && (acciones.length > 0 || recordar) && (
         <div className="revision-botones">
           {acciones.map((a) =>
             a === "jugo" || a === "no_vino" ? (
@@ -544,13 +550,18 @@ function FilaReserva({ r, local, ahora, abierto, setAbierto, enviando, hacer, ac
               </button>
             ),
           )}
+          {recordar && (
+            <a className="boton boton--wsp boton--chico" href={recordar} target="_blank" rel="noopener noreferrer">
+              Recordar por WhatsApp
+            </a>
+          )}
         </div>
       )}
       {abiertoAqui === "cobrar" && (
         <FormCobrar r={r} falta={falta} enviando={enviando} hacer={hacer} cerrar={() => setAbierto(null)} />
       )}
       {abiertoAqui === "cancelar" && (
-        <FormCancelar r={r} enviando={enviando} hacer={hacer} cerrar={() => setAbierto(null)} />
+        <FormCancelar r={r} local={local} hoy={hoy} enviando={enviando} hacer={hacer} cerrar={() => setAbierto(null)} />
       )}
     </li>
   );
@@ -585,13 +596,24 @@ function FormCobrar({ r, falta, enviando, hacer, cerrar }: FormAccionProps & { f
   );
 }
 
-function FormCancelar({ r, enviando, hacer, cerrar }: FormAccionProps) {
+function FormCancelar({ r, local, hoy, enviando, hacer, cerrar }: FormAccionProps & { local: string; hoy: string }) {
   const [motivo, setMotivo] = useState("");
   function enviar(e: FormEvent) {
     e.preventDefault();
+    // Aviso al jugador por WhatsApp (RF10). Si la anotó el dueño y no tiene celular, no hay a quién avisar.
+    const mensaje = MENSAJES_WHATSAPP.reservaCancelada(
+      r.jugador,
+      local,
+      r.codigo,
+      cuandoTexto(r.inicio, r.fin, hoy),
+      motivo,
+      r.pagado > 0 ? soles(r.pagado) : null,
+    );
+    const whatsapp = enlaceWhatsApp(r.telefono, mensaje) ?? (r.origen === "owner_manual" ? undefined : null);
     void hacer(
       () => llamar(`/api/dueno/reservas/${r.id}`, "PATCH", { accion: "cancelar", motivo }),
       `${r.codigo}: reserva cancelada. ${r.origen === "owner_manual" ? "" : "El jugador verá el motivo en su reserva."}`,
+      whatsapp,
     );
   }
   return (
