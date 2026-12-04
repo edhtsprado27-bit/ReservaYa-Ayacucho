@@ -2,7 +2,7 @@
 
 | Módulo | Qué hace |
 |---|---|
-| `compartido` | Error de la aplicación, validaciones y clientes de Supabase |
+| `compartido` | Error de la aplicación, validaciones, clientes de Supabase y el estado del sistema (`GET /api/salud`: caso de uso `verificarSalud` con sus adaptadores) |
 | `cuentas` | Roles y perfil de quien navega |
 | `catalogo` | Canchas publicadas (con caché), registro y aprobación |
 | `reservas` | Grilla de horarios, reservar, mis reservas y cancelar |

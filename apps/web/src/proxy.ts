@@ -26,8 +26,8 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Todo menos archivos estáticos, imágenes y lo público que no depende de la
-    // sesión (catálogo y grilla de horarios): así responden más rápido y el CDN
+    // sesión (catálogo, grilla de horarios y salud): así responden más rápido y el CDN
     // los puede guardar.
-    "/((?!_next/static|_next/image|favicon.ico|api/canchas$|api/disponibilidad$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api/canchas$|api/disponibilidad$|api/salud$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

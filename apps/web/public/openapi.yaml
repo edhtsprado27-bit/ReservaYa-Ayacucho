@@ -44,6 +44,8 @@ tags:
     description: Asistente de canchas (RF09). Las reglas o la IA (OpenRouter) interpretan el mensaje; las canchas y horas salen de la base de datos
   - name: Ayuda por WhatsApp
     description: Número de WhatsApp de ayuda de la plataforma (módulo soporte, RF15). Son enlaces wa.me, sin API de pago
+  - name: Sistema
+    description: Estado del sistema desplegado y de la comunicación entre sus componentes (Sprint 3)
 
 paths:
   /api/canchas:
@@ -370,6 +372,7 @@ paths:
         Para seguir la conversación ("¿y a las 8?"), envía los `filtros` de la respuesta anterior y el `historial`.
         Máximo 20 mensajes por minuto por IP (`429 DEMASIADOS_MENSAJES`). No se guarda en caché.
       operationId: consultarAsistente
+      security: [{}, { sesion: [] }]
       requestBody:
         required: true
         content:
@@ -1003,7 +1006,7 @@ paths:
       tags: [Configuración del local]
       summary: Dejar de ofrecer una cancha
       description: Solo si no tiene reservas pendientes (`409 CANCHA_CON_RESERVAS`) y no es la última del local (`409 ULTIMA_CANCHA`).
-      operationId: quitarCancha
+      operationId: quitarCanchaDelLocal
       security: [{ sesion: [] }]
       responses:
         "200": { $ref: "#/components/responses/Ok" }
@@ -1011,6 +1014,32 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
+
+  /api/salud:
+    get:
+      tags: [Sistema]
+      summary: Estado del sistema desplegado
+      description: |
+        Público y sin caché. Comprueba en vivo que la aplicación en Vercel se comunica con la base de datos
+        (PostgreSQL de Supabase) y con Supabase Auth, cada una con un límite de 5 s. Indica si la IA
+        (OpenRouter) está configurada, sin llamarla para no gastar el cupo gratuito. Si un error no es
+        propio del sistema, se informa solo como `NO_RESPONDE`.
+      operationId: verificarSalud
+      security: []
+      responses:
+        "200":
+          description: Todos los componentes obligatorios responden
+          headers:
+            Cache-Control:
+              schema: { type: string, example: "no-store" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Salud" }
+        "503":
+          description: Algún componente no responde (estado `degradado`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Salud" }
 
 components:
   securitySchemes:
@@ -1053,6 +1082,38 @@ components:
               error: { type: string }
 
   schemas:
+    EstadoComponente:
+      type: object
+      required: [ok, ms]
+      properties:
+        ok: { type: boolean, example: true }
+        ms: { type: integer, description: Milisegundos que tardó la comprobación, example: 42 }
+        detalle: { type: string, description: Código del problema (solo si falló), example: BASE_NO_RESPONDE }
+    Salud:
+      type: object
+      required: [ok, estado, componentes, despliegue, fecha]
+      properties:
+        ok: { type: boolean, example: true }
+        estado: { type: string, enum: [ok, degradado] }
+        componentes:
+          type: object
+          required: [web, baseDeDatos, autenticacion, ia]
+          properties:
+            web:
+              type: object
+              properties: { ok: { type: boolean, example: true } }
+            baseDeDatos: { $ref: "#/components/schemas/EstadoComponente" }
+            autenticacion: { $ref: "#/components/schemas/EstadoComponente" }
+            ia:
+              type: object
+              properties: { configurada: { type: boolean, example: true } }
+        despliegue:
+          type: object
+          properties:
+            version: { type: string, description: Commit desplegado (7 caracteres), example: 4594acc }
+            entorno: { type: string, example: production }
+            region: { type: string, description: Región de la función de Vercel, example: gru1 }
+        fecha: { type: string, format: date-time }
     Error:
       type: object
       required: [ok, codigo, error]
