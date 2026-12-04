@@ -3,6 +3,8 @@
 //   /auth/v1/*            registro, inicio de sesión (JWT), usuario, cerrar sesión
 //   /rest/v1/rpc/<fn>     funciones de PostgreSQL (las reales del proyecto)
 //   /rest/v1/venues       la única consulta a tabla que hace la web
+//   /rest/v1/districts    HEAD con conteo (lo usa GET /api/salud)
+//   /auth/v1/health       salud del servicio de cuentas (lo usa GET /api/salud)
 //   /storage/v1/*         subir comprobantes y verlos con enlaces firmados
 // Cada pedido se ejecuta en PostgreSQL con el rol "anon" o "authenticated" y el
 // usuario del JWT (igual que PostgREST), así RLS, los permisos y las reglas de
@@ -145,6 +147,8 @@ async function auth(req, res, url, crudo) {
   const errorAuth = (estado, codigo, mensaje) =>
     responder(req, res, estado, { code: estado, error_code: codigo, msg: mensaje, error: codigo, error_description: mensaje });
 
+  if (ruta === "/health" && req.method === "GET") return responder(req, res, 200, { name: "GoTrue", version: "pruebas" });
+
   if (ruta === "/signup" && req.method === "POST") {
     const email = String(cuerpo.email ?? "").trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return errorAuth(400, "validation_failed", "Unable to validate email address: invalid format");
@@ -254,6 +258,16 @@ async function rest(req, res, url, crudo) {
     }`;
     try {
       return responder(req, res, 200, (await comoQuienPide(claims, sql, valores)).rows);
+    } catch (e) {
+      return errorPostgrest(req, res, e, claims);
+    }
+  }
+  // HEAD /rest/v1/districts?select=id (con Prefer: count=exact): solo el total, sin filas
+  if (url.pathname === "/rest/v1/districts" && req.method === "HEAD") {
+    try {
+      const { rows } = await comoQuienPide(claims, "SELECT count(*)::int AS n FROM public.districts", []);
+      res.writeHead(200, { "content-type": "application/json", "content-range": `*/${rows[0].n}`, ...cors(req) });
+      return res.end();
     } catch (e) {
       return errorPostgrest(req, res, e, claims);
     }
