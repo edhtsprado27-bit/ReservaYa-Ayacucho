@@ -6,7 +6,7 @@
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { MapContainer, Marker, Popup, TileLayer, Circle, useMap, useMapEvents } from "react-leaflet";
 import {
   LIMITES_HUAMANGA,
@@ -72,7 +72,24 @@ function CapturarClic({ activo, onElegirPunto }: { activo: boolean; onElegirPunt
   return null;
 }
 
-export default function MapaCanchas({ canchas, seleccionada, onSeleccionar, miUbicacion, modoAgregar, nuevoPunto, onElegirPunto, enRevision = [] }: Props) {
+// Next.js 16 (cacheComponents) guarda la página anterior oculta con <Activity> para
+// volver al instante. Al ocultarla, react-leaflet destruye el mapa de Leaflet pero el
+// componente conserva su estado; al volver (botón atrás) intentaba usar ese mapa
+// destruido y la página fallaba («Map container is being reused by another instance»).
+// Por eso el mapa se quita mientras la página está oculta y se crea de nuevo, en un
+// contenedor nuevo, cada vez que vuelve a verse.
+export default function MapaCanchas(props: Props) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- el mapa existe solo mientras la página se ve
+    setVisible(true);
+    return () => setVisible(false);
+  }, []);
+  if (!visible) return <div className="mapa mapa--cargando">Cargando mapa…</div>;
+  return <Mapa {...props} />;
+}
+
+function Mapa({ canchas, seleccionada, onSeleccionar, miUbicacion, modoAgregar, nuevoPunto, onElegirPunto, enRevision = [] }: Props) {
   return (
     <MapContainer
       center={[PLAZA_DE_ARMAS.lat, PLAZA_DE_ARMAS.lng]}
