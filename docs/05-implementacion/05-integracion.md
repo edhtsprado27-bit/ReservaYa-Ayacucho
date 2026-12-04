@@ -3,7 +3,7 @@
 > **Proyecto:** ReservaYa Ayacucho · **Sprint:** 3 (integración y despliegue) · **Versión:** 1.0 (03/12/2026)  
 > **Spec:** `specs/018-integracion-y-despliegue/spec.md` · **Despliegue:** [`03-despliegue.md`](03-despliegue.md)
 
-El sistema está **desplegado y sus componentes se comunican en producción**: la aplicación Next.js en Vercel atiende la web y la API REST, y habla con Supabase (PostgreSQL, Auth y Storage) y con OpenRouter. La comunicación se comprueba en vivo con `GET /api/salud` y en cada push con 24 pruebas E2E que recorren los flujos completos.
+El sistema está **desplegado y sus componentes se comunican en producción**: la aplicación Next.js en Vercel atiende la web y la API REST, y habla con Supabase (PostgreSQL, Auth y Storage) y con OpenRouter. La comunicación se comprueba en vivo con `GET /api/salud` y en cada push con 25 pruebas E2E que recorren los flujos completos.
 
 ---
 
@@ -136,7 +136,7 @@ Las dos ramas corren en paralelo: si una prueba falla, el commit queda en rojo e
 | Revisar estilo y tipos | ESLint, TypeScript | Sin errores |
 | Pruebas unitarias e integración | Jest | 399 pruebas, cobertura de líneas sobre 99 % (mínimo 80 %) |
 | Compilar | `next build` | Aplicación lista para Vercel |
-| Pruebas E2E | Playwright contra PostgreSQL 16 con el esquema y las migraciones reales | 24 pruebas: jugador, dueño, admin, celular, doble reserva, salud |
+| Pruebas E2E | Playwright contra PostgreSQL 16 con el esquema y las migraciones reales | 25 pruebas: jugador, dueño, admin, celular, doble reserva, mapa al volver atrás, salud |
 | Publicar | Vercel | Cada push a `main` queda en producción en 1 a 2 minutos |
 | Migraciones | Supabase SQL Editor | Se ejecutan **antes** del push que las necesita (ver `03-despliegue.md`) |
 

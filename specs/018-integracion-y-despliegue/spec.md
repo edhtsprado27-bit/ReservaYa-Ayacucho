@@ -37,6 +37,7 @@ GET /api/salud ─▶ verificarSalud(deps)                    (aplicación)
 | `apps/web/src/app/api/salud/route.ts` | Ruta nueva |
 | `apps/web/src/modules/compartido/{dominio,aplicacion,infraestructura}/…salud.ts` | Dominio, caso de uso y adaptadores |
 | `apps/web/src/proxy.ts` | `/api/salud` fuera del proxy de sesión |
+| `apps/web/src/components/MapaCanchas.tsx` | El mapa de Leaflet se crea de nuevo cada vez que la página vuelve a verse (corrige el error al volver atrás) |
 | `apps/web/public/openapi.yaml` | Tag «Sistema», operación `verificarSalud` y esquemas `Salud` y `EstadoComponente` (31 operaciones). Se corrigieron dos errores previos del contrato: un `operationId` repetido y la seguridad opcional del asistente |
 | `apps/web/pruebas-e2e/supabase-de-pruebas/servidor.mjs` | Atiende `/auth/v1/health` y `HEAD /rest/v1/districts` |
 | `README.md`, `apps/web/README.md`, `tecnologia/README.md` | Instrucciones para reproducir y desplegar |
@@ -54,7 +55,8 @@ GET /api/salud ─▶ verificarSalud(deps)                    (aplicación)
 | 6 | Navegador → API → PostgreSQL | La portada muestra los locales de la base | E2E `salud.spec.ts` ✔ |
 | 7 | Contrato OpenAPI | 31 operaciones, todas con `operationId` único; Redocly sin errores | Jest `openapi.test.ts` ✔ |
 | 8 | Opción B del README | `npm run e2e:base` + Supabase de pruebas + `npm run dev` → `/api/salud` en `ok` y canchas de ejemplo | A mano el 03/12/2026 ✔ |
-| 9 | Producción | `https://www.reservaya-ayacucho.app/api/salud` responde `200` con el commit publicado | Después del push |
+| 9 | Volver al mapa con el botón atrás (encontrado en el ensayo del 03/12) | El mapa se dibuja de nuevo y la página no falla | E2E `mapa.spec.ts` ✔ (antes fallaba con «This page couldn't load») |
+| 10 | Producción | `https://www.reservaya-ayacucho.app/api/salud` responde `200` con el commit publicado | Después del push |
 
 ## 5. Tareas
 
@@ -64,4 +66,5 @@ GET /api/salud ─▶ verificarSalud(deps)                    (aplicación)
 - [x] README principal y de `apps/web` con instrucciones para reproducir
 - [x] Documento de integración con diagramas de despliegue, secuencia y CI/CD
 - [x] Guion de la demostración de 5 minutos
-- [ ] Comprobar `/api/salud` en producción después del push
+- [x] Comprobar `/api/salud` en producción después del push (03/12/2026: `ok`, versión `8fb53e7`, región `gru1`)
+- [x] Corregir el error del mapa al volver atrás, con su prueba E2E
