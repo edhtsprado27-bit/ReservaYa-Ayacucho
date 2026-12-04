@@ -46,6 +46,7 @@ Las pruebas siguen las capas de Clean Architecture. Como los casos de uso recibe
 | Unitaria · aplicación | `unitarias/pagos/enviar-comprobante.test.ts` | Caso de uso principal de pagos con puertos falsos: cada error y el camino feliz | 7 |
 | Unitaria · aplicación | `unitarias/pagos/pagos-casos-de-uso.test.ts` | Revisión del dueño, enlaces firmados, datos de Yape/Plin | 6 |
 | Unitaria · compartido | `unitarias/compartido/errores.test.ts` | Códigos de error y traducción de errores de Supabase | 14 |
+| Unitaria · compartido | `unitarias/compartido/salud.test.ts` | Estado del sistema (`/api/salud`): caso de uso con comprobaciones falsas (todo ok, base o Auth caídas, tiempo agotado, IA opcional), códigos seguros y adaptadores de Supabase | 13 |
 | Unitaria · compartido | `unitarias/compartido/whatsapp.test.ts` | Enlaces `wa.me` con el mensaje ya escrito (RF15) y avisos de la reserva: confirmación, rechazo, cancelación y recordatorio (RF10) | 8 |
 | Unitaria · infraestructura | `unitarias/infraestructura/repositorios.test.ts` | Qué función de PostgreSQL llama cada repositorio, con qué parámetros y cómo convierte filas y errores | 19 |
 | Unitaria · infraestructura | `unitarias/infraestructura/openrouter-lector.test.ts` | Adaptador de IA: modelo de respaldo, demora, modelos gratis y de pago | 6 |
@@ -54,23 +55,24 @@ Las pruebas siguen las capas de Clean Architecture. Como los casos de uso recibe
 | Unitaria · infraestructura | `unitarias/infraestructura/agenda-repositorio.test.ts` | Repositorio de la agenda, mapeo y errores; motivo de cancelación del local | 15 |
 | Unitaria · infraestructura | `unitarias/infraestructura/locales-repositorio.test.ts` | Repositorio de locales (incluye servicios), renovación de cachés (Decorator) y llamadas a la API desde el navegador | 24 |
 | Integración · API | `integracion/api.test.ts` | Las 24 rutas `/api` reales (presentación → caso de uso → repositorio) con Supabase falso: códigos HTTP, cabeceras de caché, errores; el asistente con y sin IA (fetch simulado) y el límite de 20 mensajes por minuto | 66 |
-| Integración · contrato | `integracion/openapi.test.ts` | `openapi.yaml` describe exactamente las rutas del código | 3 |
-| **Total** | **24 archivos** | | **384** |
+| Integración · API | `integracion/salud.test.ts` | `GET /api/salud`: `200` con versión, entorno y región de Vercel y sin caché; `503` si la base no responde | 2 |
+| Integración · contrato | `integracion/openapi.test.ts` | `openapi.yaml` describe exactamente las 31 operaciones del código | 3 |
+| **Total** | **26 archivos** | | **399** |
 
 ---
 
 ## 4. Resultados
 
-Ejecución del 01/12/2026: **384 de 384 pruebas pasan** en aproximadamente 4 segundos.
+Ejecución del 03/12/2026: **399 de 399 pruebas pasan** en aproximadamente 4 segundos.
 
 ### Cobertura
 
 | Métrica | % | Cubiertas |
 |---|---|---|
-| Líneas | **99,33 %** | 1801 / 1813 |
-| Sentencias | 97,10 % | 2280 / 2348 |
-| Funciones | 97,02 % | 522 / 538 |
-| Ramas | 93,45 % | 1186 / 1269 |
+| Líneas | **99,35 %** | 1839 / 1851 |
+| Sentencias | 97,15 % | 2323 / 2391 |
+| Funciones | 97,09 % | 535 / 551 |
+| Ramas | 93,58 % | 1210 / 1293 |
 
 Mínimo exigido en `jest.config.mjs`: 80 % de líneas, sentencias y funciones y 70 % de ramas. Si la cobertura baja de eso, la prueba falla.
 

@@ -74,6 +74,7 @@ Las contraseñas solo existen en esa base de pruebas (se guardan cifradas con sc
 | 21 | `usuarios.spec.ts` | Accesos de usuarios | Un dueño no entra a `/admin/usuarios` y la API responde `403` (también al cambiar el WhatsApp de ayuda) |
 | 22 | `whatsapp.spec.ts` | **WhatsApp de ayuda** (RF15) | Sin número no hay botón; "12345" → error; "966 111 222" → el botón "Ayuda" sale en el mapa, la ficha y el login con `https://wa.me/51966111222?text=…`; "WhatsApp al dueño" en `/admin`; vacío → el botón desaparece |
 | 23 | `celular.spec.ts` | En el celular (Pixel 7) | Buscar, abrir la cancha, elegir hora y ver el total, sin que la página se salga de la pantalla |
+| 24 | `salud.spec.ts` | **Integración de componentes** (Sprint 3) | `GET /api/salud` responde `200`, sin caché, con la base de datos y la autenticación `ok`; `GET /api/canchas` trae los locales de PostgreSQL y la portada los muestra |
 
 ---
 
@@ -84,6 +85,8 @@ Ejecución del 20/11/2026 (simulación completa del CI en una copia limpia del r
 Ejecución del 21/11/2026, con servicios, gestión de usuarios y WhatsApp (paso 9): **21 de 21 pruebas pasan, en unos 2 minutos**, desde una base nueva con las migraciones 004 a 012.
 
 Ejecución del 22/11/2026, con el asistente de canchas (paso 10): **23 de 23 pruebas pasan, en unos 2 minutos**, desde una base nueva con las migraciones 004 a 013. Las pruebas corren sin clave de OpenRouter, así que el asistente responde con sus reglas: es el mismo modo que se usa en producción cuando la IA falla o se acaba el cupo (EQ-03).
+
+Ejecución del 03/12/2026, con la prueba de integración del Sprint 3 (`salud.spec.ts`): **24 de 24 pruebas pasan, en 1,5 minutos**, desde una base nueva con las migraciones 004 a 013.
 
 | Evidencia | |
 |---|---|
@@ -121,7 +124,7 @@ El trabajo **"Pruebas E2E (Playwright)"** de `.github/workflows/ci.yml` corre de
 | `npx playwright install --with-deps chromium` | Navegador |
 | `npm run e2e:base` | Crea la base: imitación de Supabase + esquema + migraciones 004 a 013 + datos |
 | `npm run build` | Compila la web apuntando al Supabase de pruebas |
-| `npm run e2e` | Levanta el Supabase de pruebas y la web, y ejecuta las 23 pruebas |
+| `npm run e2e` | Levanta el Supabase de pruebas y la web, y ejecuta las 24 pruebas |
 | Resumen | Tabla con cada prueba en la página de la ejecución |
 | Artefactos | `informe-e2e` (informe HTML de Playwright) y `evidencias-e2e` (capturas y un video por prueba), 30 días |
 
