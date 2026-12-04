@@ -1,6 +1,7 @@
 # Despliegue
 
-> **Proyecto:** ReservaYa Ayacucho · **Entornos:** desarrollo local y producción · **Versión:** 2.2 (26/11/2026: dominio propio y copias de seguridad)
+> **Proyecto:** ReservaYa Ayacucho · **Entornos:** desarrollo local y producción · **Versión:** 2.3 (03/12/2026: verificación con `/api/salud` e integración, Sprint 3)  
+> **Integración entre componentes:** [`05-integracion.md`](05-integracion.md) · **Cómo ejecutarlo en tu PC:** [README principal](../../README.md#cómo-ejecutarlo)
 
 ---
 
@@ -44,6 +45,7 @@
 | 4 | Hacer push a `main`: Vercel compila (`next build`) y publica |
 | 5 | **Antes** de subir código que use funciones nuevas de la base, ejecutar su migración en Supabase (si no, la web muestra «Ejecuta las migraciones») |
 | 6 | Conectar el dominio propio (sección 4) |
+| 7 | Comprobar el despliegue: `https://www.reservaya-ayacucho.app/api/salud` debe responder `200` con `"estado": "ok"` y, en `despliegue.version`, el commit recién publicado |
 
 ---
 
@@ -157,6 +159,7 @@ Después se ejecutan en el proyecto nuevo las migraciones posteriores al respald
 
 | Qué | Dónde |
 |---|---|
+| Estado del sistema (web, base de datos, Auth, IA) | `GET /api/salud` (`200` = ok, `503` = degradado) |
 | Errores y registros del servidor | Vercel → proyecto → Logs |
 | Uso y costo de la IA | Tabla `ai_requests` y panel de OpenRouter |
 | Base de datos | Supabase → Reports |

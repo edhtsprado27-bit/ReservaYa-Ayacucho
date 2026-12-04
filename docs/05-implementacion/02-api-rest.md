@@ -1,7 +1,7 @@
 # API REST
 
 > **Proyecto:** ReservaYa Ayacucho · **Base:** `https://www.reservaya-ayacucho.app/api` (también `https://reservaya-ayacucho.vercel.app/api`) · **Formato:** JSON  
-> **Implementación:** Route Handlers de Next.js (`apps/web/src/app/api/**/route.ts`) · **Versión:** 2.2 (22/11/2026: asistente de canchas)  
+> **Implementación:** Route Handlers de Next.js (`apps/web/src/app/api/**/route.ts`) · **Versión:** 2.3 (03/12/2026: estado del sistema `/api/salud`)  
 > **Autenticación:** sesión de Supabase Auth en cookies (la envía el navegador); la base de datos valida el rol con `auth.uid()`.
 
 ---
@@ -39,6 +39,7 @@
 | GET | `/api/admin/usuarios?buscar=&filtro=` | Admin | Hasta 100 cuentas; busca por nombre, correo o celular; filtro `todos`, `jugadores`, `duenos`, `admins`, `suspendidos` | `200 { ok, usuarios }` |
 | PATCH | `/api/admin/usuarios/{id}` | Admin | `{ accion: "cambiar_rol", rol: "jugador" \| "dueno" }` \| `{ accion: "suspender", motivo }` \| `{ accion: "reactivar" }` | `200 { ok, usuario }` |
 | PUT | `/api/admin/ajustes` | Admin | WhatsApp de ayuda: `{ whatsappSoporte: "966123456" }` (`""` = quitar el botón) | `200 { ok, ajustes }` |
+| GET | `/api/salud` | Público | Estado del sistema desplegado: comprueba en vivo la base de datos y Supabase Auth (límite 5 s cada una) e indica si la IA está configurada. Sin caché | `200 { ok, estado, componentes, despliegue, fecha }` · `503` si algo no responde |
 | POST | `/api/asistente` | Público (la IA solo con sesión) | Chat del asistente: `{ mensaje, filtros?, historial? }` (mensaje de hasta 500 letras; se usan los últimos 6 mensajes del historial). Máximo 20 mensajes por minuto por IP | `200 { ok, respuesta: { texto, modo, aviso, filtros, entendido, recomendaciones, sugerencias } }` |
 
 > **Documentación interactiva:** https://www.reservaya-ayacucho.app/api-docs (Swagger UI). La especificación OpenAPI 3 está en `apps/web/public/openapi.yaml` y una prueba automática comprueba que describe exactamente las rutas del código.
