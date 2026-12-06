@@ -87,7 +87,7 @@ Probados en PostgreSQL 16 con el esquema de Supabase y en el navegador (PC 1280�
 - [x] Migración `008_pagos.sql` y pruebas en PostgreSQL
 - [x] Subir comprobante, lectura con IA y estados en `/reservas/{id}`
 - [x] Pagos por revisar y datos de pago en `/dueno`
-- [ ] Ejecutar `008_pagos.sql` en Supabase
-- [ ] Ejecutar `009_ia_gratis.sql` y permitir en OpenRouter → Privacy los proveedores gratis que pueden entrenar
-- [ ] Crear la clave de OpenRouter y ponerla en Vercel (`OPENROUTER_API_KEY`)
-- [ ] Paso 8: convertir las pruebas de `verificar.ts` en pruebas unitarias del proyecto
+- [x] Ejecutar `008_pagos.sql` en Supabase
+- [x] Ejecutar `009_ia_gratis.sql` y permitir en OpenRouter → Privacy los proveedores gratis que pueden entrenar
+- [x] Crear la clave de OpenRouter y ponerla en Vercel (`OPENROUTER_API_KEY`)
+- [x] Paso 8: convertir las pruebas de `verificar.ts` en pruebas unitarias del proyecto → `apps/web/pruebas/unitarias/pagos/verificar.test.ts` (spec 007)

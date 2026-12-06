@@ -207,7 +207,7 @@ export async function POST(request: Request) {
 | Catálogo | `CatalogoRepositorio` | `verCatalogo`, `registrarCancha`, `corregirCancha`, `quitarCancha`, `verPendientes`, `verMisPublicadas`, `revisarCancha` | `SupabaseCatalogoRepositorio`, `CatalogoEnCache` (Decorator) |
 | Reservas | `ReservasRepositorio` | `verLocal`, `verDisponibilidad`, `reservarHorario`, `verMisReservas`, `cancelarReserva` | `SupabaseReservasRepositorio` |
 | Pagos | `PagosRepositorio`, `AlmacenComprobantes`, `LectorComprobantes` | `enviarComprobante`, `verEstadoPago`, `verPagosPorRevisar`, `revisarPago`, `verMisLocalesPago`, `guardarDatosPago` | `SupabasePagosRepositorio`, `SupabaseAlmacenComprobantes`, `OpenRouterLectorComprobantes` |
-| Cuentas | — | `obtenerCuenta`, `obtenerPerfil` (perfil activo o suspensión con motivo) | Supabase Auth + `fn_mi_perfil` |
+| Cuentas | — | — (sin capa de aplicación: registro, ingreso y contraseña los resuelve Supabase Auth) | `obtenerCuenta` y `obtenerPerfil` en `infraestructura/perfil.ts` (perfil activo o suspensión con motivo), con Supabase Auth + `fn_mi_perfil`; reglas de roles en `dominio/roles.ts` |
 | Agenda | `AgendaRepositorio` | `verLocalesConAgenda`, `verAgenda`, `anotarReserva`, `gestionarReserva`, `bloquearHorario`, `quitarBloqueo` | `SupabaseAgendaRepositorio` |
 | Locales | `LocalesRepositorio` | `verMisLocales`, `verConfiguracion`, `guardarAjustesLocal`, `guardarServiciosLocal`, `guardarCanchaDelLocal`, `agregarCanchaAlLocal`, `quitarCanchaDelLocal`, `verLocalesAdmin`, `gestionarLocal` | `SupabaseLocalesRepositorio`, `LocalesConVistasFrescas` (Decorator: renueva la ficha y el mapa) |
 | Usuarios | `UsuariosRepositorio` | `verUsuarios`, `gestionarUsuario` | `SupabaseUsuariosRepositorio` |

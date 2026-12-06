@@ -54,4 +54,4 @@ Navegador ──DNS (Name.com)──▶ www.reservaya-ayacucho.app  CNAME → *.
 - [x] Agregar el dominio en Vercel y los registros DNS en Name.com
 - [x] Actualizar Supabase Auth
 - [x] OpenAPI, README, ADR-016, despliegue, C4 nivel 2 y plan de trabajo
-- [ ] Avisos automáticos por correo (RF10)
+- [x] Avisos de RF10: por WhatsApp en vez de correo → spec 017

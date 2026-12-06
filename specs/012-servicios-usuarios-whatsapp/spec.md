@@ -86,4 +86,4 @@ Probados con PostgreSQL 16 (esquema real + migraciones 004 a 012), Jest y el nav
 - [x] RF15 en `docs/01-analisis-de-sistema/03-requisitos-funcionales.md` y ADR-014
 - [x] Pruebas unitarias, de integración y E2E
 - [x] Avisos de RF10 (confirmación, rechazo, cancelación y recordatorio): por WhatsApp en vez de correo (spec 017). La suspensión se avisa con «WhatsApp» desde `/admin/usuarios`
-- [ ] Asistente con IA (RF09)
+- [x] Asistente con IA (RF09) → spec 013

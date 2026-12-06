@@ -68,5 +68,8 @@ Navegador ──(cookies de sesión)──▶ src/proxy.ts ──▶ renueva la 
 - [x] Login 3D en Next.js con Supabase Auth
 - [x] Sesión con `proxy.ts`, cabecera, `/mi-cuenta`, `/dueno`, `/admin`
 - [x] "+ Agregar cancha" solo para dueño/admin; aprobación desde `/admin`
-- [ ] Configurar Supabase Auth (URL Configuration y Confirm email) y crear la cuenta admin
-- [ ] Antes de producción: SMTP propio y volver a activar "Confirm email"
+- [x] Configurar Supabase Auth (URL Configuration) y crear la cuenta admin. «Confirm email» queda apagado mientras se prueba
+
+### Mejoras futuras
+
+- Antes del uso real: SMTP propio y volver a activar "Confirm email"

@@ -48,6 +48,9 @@ Se sigue el workflow de respaldo de la documentación de Supabase («Automated b
 
 - [x] Workflow `respaldo.yml`
 - [x] ADR-017, EQ-06, guía de despliegue y plan de trabajo
-- [ ] Crear los secretos `SUPABASE_DB_URL` y `BACKUP_PASSPHRASE` en GitHub (usuario)
-- [ ] Corregir la contraseña en `SUPABASE_DB_URL`, reactivar el workflow y repetir la primera ejecución (usuario, antes de la prueba piloto)
-- [ ] Prueba de descifrado (usuario)
+- [x] Crear los secretos `SUPABASE_DB_URL` y `BACKUP_PASSPHRASE` en GitHub (usuario, 26/11)
+
+### Pendiente antes de la prueba piloto
+
+- Corregir la contraseña en `SUPABASE_DB_URL` (la primera ejecución falló con «password authentication failed»), reactivar el workflow y repetir la primera ejecución (usuario)
+- Prueba de descifrado (usuario)

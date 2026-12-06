@@ -67,5 +67,8 @@ Hallazgo documentado en `docs/06-pruebas-y-calidad/03-pruebas-e2e.md`: la misma 
 - [x] 16 pruebas: sesiones, jugador, dueño, administrador, doble reserva, accesos y celular
 - [x] Trabajo E2E en GitHub Actions con artefactos y resumen
 - [x] Documento `docs/06-pruebas-y-calidad/03-pruebas-e2e.md` con evidencias
-- [ ] Firefox y WebKit como proyectos adicionales
-- [ ] Probar también contra Supabase local (CLI + Docker) en una ejecución semanal
+
+### Mejoras futuras
+
+- Firefox y WebKit como proyectos adicionales
+- Probar también contra Supabase local (CLI + Docker) en una ejecución semanal

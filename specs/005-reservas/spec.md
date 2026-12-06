@@ -81,6 +81,10 @@ Probados en PostgreSQL 16 con el mismo esquema de Supabase y en el navegador (PC
 - [x] Página de la cancha con grilla, selector de días y canchas
 - [x] Reservar, detalle con cuenta regresiva, mis reservas y cancelar
 - [x] Botón "Reservar" en la lista y el mapa
-- [ ] Ejecutar `007_reservas.sql` en Supabase y activar `pg_cron`
-- [ ] Paso 6: pagar el adelanto con Yape/Plin y lectura del comprobante con IA
-- [ ] Paso 7: agenda del dueño (ver y registrar reservas de sus canchas)
+- [x] Ejecutar `007_reservas.sql` en Supabase
+- [x] Paso 6: pagar el adelanto con Yape/Plin y lectura del comprobante con IA → spec 006
+- [x] Paso 7: agenda del dueño (ver y registrar reservas de sus canchas) → spec 009
+
+### Mejoras futuras
+
+- Confirmar que `pg_cron` esté activado en Supabase para marcar cada minuto los apartados vencidos (opcional: ya se tratan como libres al instante, RNF-5)

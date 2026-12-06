@@ -43,7 +43,7 @@
 | 5 | Contraste de cada combinación de colores | 4,5 o más | ✔ (mínimo 5,02) |
 | 6 | ESLint, TypeScript y Jest | Sin errores; 379 pruebas pasan | ✔ |
 | 7 | Pruebas E2E en escritorio y celular | 23 pasan | ✔ |
-| 8 | CI en GitHub después del push | Verde | Pendiente del push |
+| 8 | CI en GitHub después del push | Verde | ✔ |
 
 ## 5. Tareas
 
@@ -51,4 +51,4 @@
 - [x] Portada, login 3D y renombre de `boton--naranja`
 - [x] Avisos dentro de la barra de reserva y corrección del selector de local
 - [x] Guía de estilo, láminas de antes y después, plan de trabajo
-- [ ] Push y CI verde (usuario)
+- [x] Push (commits `71fe1d8` y `9279615`, 01/12) y CI verde

@@ -62,7 +62,7 @@ ReservaYa-Ayacucho/
 │   ├── migrations/            Funciones, permisos y cambios (004 a 013, en orden)
 │   └── analisis/              Consultas de análisis de la base
 ├── docs/                      Documentación (análisis, arquitectura, diseño, C4, implementación, pruebas)
-├── specs/                     Especificaciones SDD de cada funcionalidad
+├── specs/                     Constitución SDD y especificaciones de cada funcionalidad
 ├── pruebas-carga/             Pruebas de carga y de calidad con k6
 ├── img/evidencias/            Capturas de las pruebas
 └── .github/workflows/         CI (ci.yml) y respaldo de la base (respaldo.yml)
@@ -149,4 +149,4 @@ Pruebas de carga con k6: ver [`pruebas-carga/README.md`](pruebas-carga/README.md
 | Modelo C4 (niveles 1 a 4) | [`docs/04-modelo-c4`](docs/04-modelo-c4) |
 | Modelo de datos, API, despliegue, plan e integración | [`docs/05-implementacion`](docs/05-implementacion) |
 | Pruebas automatizadas, de carga y E2E | [`docs/06-pruebas-y-calidad`](docs/06-pruebas-y-calidad) |
-| Especificaciones SDD | [`specs`](specs) |
+| Especificaciones SDD | [`specs`](specs); reglas que todas cumplen: [`specs/constitution.md`](specs/constitution.md) |

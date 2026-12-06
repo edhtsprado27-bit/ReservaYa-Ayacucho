@@ -57,4 +57,7 @@ La carrera de EQ-02 usa 5 cuentas porque `fn_reservar` toma un candado por perso
 - [x] Validar los scripts contra la app compilada y un Supabase simulado
 - [x] Ejecutar contra https://reservaya-ayacucho.vercel.app y guardar las evidencias
 - [x] Documento `docs/06-pruebas-y-calidad/02-pruebas-de-carga-y-analisis-bd.md` con los resultados reales
-- [ ] Medir el límite real repartiendo la carga entre varias IP (Grafana Cloud k6)
+
+### Mejoras futuras
+
+- Medir el límite real repartiendo la carga entre varias IP (Grafana Cloud k6)

@@ -91,5 +91,5 @@ Probados con PostgreSQL 16 (esquema real + migraciones 004 a 013), Jest y el nav
 - [x] Pantalla `/asistente`, enlaces en la cabecera y la página principal, «Uso de la IA hoy» en el panel del admin
 - [x] ADR-015 y documentos de análisis, arquitectura y C4 actualizados
 - [x] Pruebas unitarias, de integración y E2E
-- [ ] Dominio propio y CDN (cuando llegue el GitHub Student Pack)
-- [ ] Avisos automáticos por correo (RF10)
+- [x] Dominio propio y CDN (con el GitHub Student Pack) → spec 014
+- [x] Avisos de RF10: por WhatsApp en vez de correo → spec 017

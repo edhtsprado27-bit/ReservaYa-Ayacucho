@@ -89,5 +89,8 @@ Probados con PostgreSQL 16 (esquema real + migraciones 004 a 011), la app compil
 - [x] Pantallas `/dueno/configuracion` y sección "Locales publicados" en `/admin`
 - [x] La agenda muestra los locales suspendidos con un aviso
 - [x] Pruebas unitarias y de integración
-- [ ] Precio distinto por día de la semana (fin de semana) — el esquema ya lo permite (`pricing_rules.day_of_week`)
-- [ ] Avisar por correo al dueño cuando su local es suspendido (RF10)
+- [x] Avisar al dueño cuando su local es suspendido (RF10): con el botón de WhatsApp del dueño en «Locales publicados» de `/admin` (ADR-014) → spec 012
+
+### Mejoras futuras
+
+- Precio distinto por día de la semana (fin de semana) — el esquema ya lo permite (`pricing_rules.day_of_week`)

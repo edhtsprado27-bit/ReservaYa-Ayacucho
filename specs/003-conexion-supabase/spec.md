@@ -74,5 +74,8 @@ Navegador ──fetch──▶ /api/canchas (Next.js, servidor) ──RPC──�
 - [x] Ejecutar 004 en Supabase y configurar `.env.local`
 - [x] Migración `005_web_propuestas.sql` y API `PUT`/`DELETE /api/canchas/:id`
 - [x] Conectar el mapa a `useCanchas()` y "+ Agregar cancha", "Editar" y "Quitar" a Supabase
-- [ ] Ejecutar 005 en Supabase
-- [ ] Registrar las canchas reales y aprobarlas
+- [x] Ejecutar 005 en Supabase
+
+### Mejoras futuras
+
+- Registrar las canchas reales con sus dueños (prueba piloto)

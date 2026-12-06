@@ -44,9 +44,21 @@ RF10 pedía avisos por correo. En Huamanga los jugadores y los locales se comuni
 | 4 | Reserva anotada por teléfono para mañana (E2E) | «Recordar por WhatsApp» a `wa.me/51955444333` con «mañana, de 10:00 a 11:00» y «Falta pagar S/ 20» | ✔ |
 | 5 | El dueño la cancela por lluvia después de cobrar (E2E) | «Motivo: Lluvia. Ya pagaste S/ 40: respóndenos para acordar la devolución» | ✔ |
 | 6 | 384 pruebas de Jest y 23 E2E | Pasan | ✔ |
-| 7 | CI en GitHub después del push | Verde | Pendiente del push |
+| 7 | CI en GitHub después del push | Verde | ✔ |
 
 ## 6. Lo que no hace
 
 - No envía nada solo: si el dueño no pulsa el botón, el jugador se entera al abrir su reserva.
 - No avisa al local cuando el jugador cancela: la hora vuelve a quedar libre en su agenda.
+
+## 7. Tareas
+
+- [x] Mensajes en `MENSAJES_WHATSAPP` y `cuandoTexto()`, con pruebas de Jest
+- [x] `AvisoPanel` en pagos y agenda; «Recordar por WhatsApp» en la agenda
+- [x] Comprobaciones de los enlaces en las E2E del jugador y del dueño
+- [x] RF10, HU10, actores, RC09, ADR-014, C4 nivel 1, patrones y plan de trabajo
+- [x] Push (commits `562b949`, `27c9012` y `4594acc`, 02/12) y CI verde
+
+### Mejoras futuras
+
+- «Agregar a mi calendario» en la reserva del jugador, para que su celular le recuerde el partido

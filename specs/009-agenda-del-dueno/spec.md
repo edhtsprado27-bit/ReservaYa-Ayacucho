@@ -88,5 +88,5 @@ Probados con PostgreSQL 16 (esquema real + migraciones 004 a 010), la app compil
 - [x] Pantalla `/dueno/agenda` (computadora y celular) y botón en `/dueno`
 - [x] Motivo de cancelación del local visible para el jugador
 - [x] Pruebas unitarias y de integración
-- [ ] Parte B: precios normal/hora punta, horario de atención, % de adelanto, minutos de apartado y horas para cancelar; el admin asigna el dueño real por correo y suspende/reactiva locales
-- [ ] Avisar por correo al jugador cuando el local cancela (RF10)
+- [x] Parte B: precios normal/hora punta, horario de atención, % de adelanto, minutos de apartado y horas para cancelar; el admin asigna el dueño real por correo y suspende/reactiva locales
+- [x] Avisar al jugador cuando el local cancela (RF10): por WhatsApp en vez de correo → spec 017
