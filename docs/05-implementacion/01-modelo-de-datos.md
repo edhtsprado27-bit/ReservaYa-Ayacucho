@@ -1,7 +1,7 @@
 # Modelo de datos
 
 > **Proyecto:** ReservaYa Ayacucho · **Base de datos:** PostgreSQL en Supabase · **Versión:** 2.1 (21/11/2026: servicios, gestión de usuarios y ajustes de la plataforma)  
-> **Archivos:** `database/supabase_inicial.sql` (tablas, restricciones y datos base) y `database/migrations/004` a `013` (funciones, RLS y cambios)
+> **Archivos:** `database/supabase_inicial.sql` (tablas, restricciones y datos base) y `database/migrations/004` a `014` (funciones, RLS y cambios)
 
 ---
 
@@ -16,7 +16,7 @@ Describir las tablas que usa el sistema, qué módulo es dueño de cada una y la
 | Módulo | Tablas | Qué guarda |
 |---|---|---|
 | Cuentas | `users` | Perfil de cada cuenta de Supabase Auth: nombre, teléfono, rol (`player`, `owner`, `admin`), estado (`active`, `suspended`) y motivo de la suspensión (`status_reason`, 012) |
-| Catálogo | `districts`, `venues`, `courts`, `pricing_rules`, `court_operating_hours`, `court_blackouts` | Distritos de Huamanga (activos e inactivos), locales con su ubicación y estado de revisión, canchas, tarifas normal y punta, horario de atención y cierres |
+| Catálogo | `districts`, `venues`, `courts`, `pricing_rules`, `court_operating_hours`, `court_blackouts` | Distritos de Huamanga (activos e inactivos), locales con su ubicación, estado de revisión y si reciben reservas (`accepts_bookings`, 014: `false` = directorio), canchas, tarifas normal y punta, horario de atención y cierres |
 | Servicios del local | `amenities`, `venue_amenities` | Lista fija de 8 servicios (vestuarios, duchas, baños, estacionamiento, cafetería, tribuna, iluminación, balón incluido) y cuáles ofrece cada local (012) |
 | Reservas | `bookings`, `booking_status_history` | Reservas con su rango de tiempo (`period`), estado, montos, apartado y clave de idempotencia; historial de cambios de estado |
 | Pagos | `payments`, `receipt_extractions` | Comprobantes (ruta en Storage, huella SHA-256, método, estado) y lo que leyó la IA |
@@ -40,6 +40,8 @@ Describir las tablas que usa el sistema, qué módulo es dueño de cada una y la
 | Una cuenta suspendida no puede hacer nada | `fn_usuario_actual()` solo devuelve cuentas `active`; todas las funciones con sesión la usan | La suspensión vale al instante aunque la persona tenga la sesión abierta |
 | Ningún admin se quita el acceso por error | `fn_usuario_gestionable()` rechaza cambiar o suspender cuentas de administrador (`USUARIO_ES_ADMIN`) | Evita quedarse sin administrador |
 | Un dueño con locales no pasa a jugador | `fn_cambiar_rol` responde `DUENO_CON_LOCALES` | Sus locales no quedan sin quien los administre |
+| Un local del directorio no recibe reservas | Disparador `trg_bookings_local_con_reservas` en `bookings` (`LOCAL_SIN_RESERVAS`), sin importar si la reserva viene de `fn_reservar`, de `fn_reserva_manual` o de un `INSERT` directo; `fn_disponibilidad_local` no le da turnos y el catálogo y la ficha no publican su celular (014) | El jugador no puede pagar un adelanto que nadie atiende (regla 9, ADR-018) |
+| Solo se activan las reservas de un local listo | `fn_reservas_local` exige una cancha con precio vigente (`FALTAN_PRECIOS`) y Yape o Plin (`FALTA_YAPE`); no deja volver al directorio con reservas futuras (`TIENE_RESERVAS_FUTURAS`) | El jugador necesita saber cuánto y a quién pagar |
 | El mismo comprobante no sirve dos veces | Se compara el número de operación y la huella de la imagen (`duplicate_operation`) | Evita fraudes |
 
 ---
@@ -56,6 +58,7 @@ Describir las tablas que usa el sistema, qué módulo es dueño de cada una y la
 | Locales (011, 012) | `fn_config_local`, `fn_guardar_local`, `fn_guardar_servicios`, `fn_guardar_cancha`, `fn_agregar_cancha`, `fn_quitar_cancha`, `fn_locales_admin`, `fn_asignar_dueno`, `fn_cambiar_estado_local` |
 | Usuarios (012) | `fn_usuarios_admin`, `fn_cambiar_rol`, `fn_cambiar_estado_usuario` |
 | Ayuda por WhatsApp (012) | `fn_ajustes_publicos` (cualquiera), `fn_guardar_ajustes` (admin) |
+| Directorio (014) | `fn_registrar_directorio` (admin: publica al instante, sin reservas), `fn_reservas_local` (admin: activar reservas o volver al directorio), `fn_local_con_precio` (interna). El dato `reservas` viaja en `fn_catalogo_canchas`, `fn_local_publico`, `fn_locales_admin` y `fn_mis_locales_pago` |
 | Asistente (013) | `fn_cupo_asistente` (¿puede usar la IA? sin sesión, cupo de la cuenta o del día), `fn_config_ia` (`chat_assistant`), `fn_registrar_ia_asistente` (solo con sesión), `fn_uso_ia_hoy` (admin: uso del día UTC, como cuenta OpenRouter) |
 
 Cada función corresponde a un método de un repositorio en `apps/web/src/modules/*/infraestructura/` (patrón Repository).

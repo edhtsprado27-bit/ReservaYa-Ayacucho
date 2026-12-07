@@ -31,14 +31,14 @@ Abrir el contenedor **Servidor de la aplicación** del nivel 2 y mostrar sus **c
 
 | Componente | Responsabilidad | Funcionalidades principales | Carpeta en el código |
 |---|---|---|---|
-| **API REST** | Punto de entrada HTTP | 24 archivos de rutas (30 operaciones) en `/api`, validación de la entrada, respuestas de error uniformes, cabeceras de caché | `src/app/api/` |
+| **API REST** | Punto de entrada HTTP | 25 archivos de rutas (31 operaciones) en `/api`, validación de la entrada, respuestas de error uniformes, cabeceras de caché | `src/app/api/` |
 | **Proxy de sesión** | Renovar la sesión y proteger páginas | Redirige al login si no hay sesión en `/mi-cuenta`, `/dueno`, `/admin`, `/reservas` | `src/proxy.ts` |
 | **Cuentas** | Identidad y roles | Perfil de quien navega, roles (jugador, dueño, admin), cuenta suspendida con su motivo, destino seguro después del login | `src/modules/cuentas/` |
-| **Catálogo** | Locales y canchas | Canchas publicadas para el mapa (con caché), registrar, corregir o quitar canchas en revisión, aprobar o rechazar | `src/modules/catalogo/` |
+| **Catálogo** | Locales y canchas | Canchas publicadas para el mapa (con caché), registrar, corregir o quitar canchas en revisión, aprobar o rechazar, y publicar en el directorio (admin, spec 019) | `src/modules/catalogo/` |
 | **Reservas** | Proceso de reserva | Ficha del local, grilla de horarios, reservar con clave de idempotencia, mis reservas, cancelar | `src/modules/reservas/` |
 | **Pagos** | Adelanto por Yape/Plin | Subir la captura, leerla con IA, comparar con lo esperado, revisión del dueño, datos de Yape/Plin del local | `src/modules/pagos/` |
 | **Agenda** | Día a día del dueño | Agenda por cancha, reservas por teléfono, cobro en efectivo, "jugó" / "no vino", bloqueos | `src/modules/agenda/` |
-| **Locales** | Configuración y control | Reglas de reserva, servicios del local, canchas con horario y precios; locales publicados del admin (asignar dueño, suspender) | `src/modules/locales/` |
+| **Locales** | Configuración y control | Reglas de reserva, servicios del local, canchas con horario y precios; locales publicados del admin (asignar dueño, suspender, activar reservas o pasar al directorio) | `src/modules/locales/` |
 | **Usuarios** | Gestión de cuentas (admin) | Buscar cuentas, cambiar entre jugador y dueño, suspender con motivo y reactivar | `src/modules/usuarios/` |
 | **Soporte** | Ayuda por WhatsApp | Número de ayuda de la plataforma (con caché) para el botón "Ayuda" | `src/modules/soporte/` |
 | **Asistente** | Chat de canchas (RF09) | Entender el mensaje con reglas (y con IA si hace falta, con cupo diario), buscar locales con horas libres reales y enlazarlas a la grilla, responder dudas frecuentes | `src/modules/asistente/` |
@@ -65,14 +65,14 @@ Abrir el contenedor **Servidor de la aplicación** del nivel 2 y mostrar sus **c
 
 | Componente | Destino | Descripción | Protocolo | Patrón aplicado |
 |---|---|---|---|---|
-| Catálogo | Base de datos | `fn_catalogo_canchas`, `fn_proponer_local`, `fn_revisar_local`... | HTTPS (PostgREST) | Repository + Decorator (caché) |
+| Catálogo | Base de datos | `fn_catalogo_canchas`, `fn_proponer_local`, `fn_registrar_directorio`, `fn_revisar_local`... | HTTPS (PostgREST) | Repository + Decorator (caché) |
 | Reservas | Base de datos | `fn_local_publico`, `fn_disponibilidad_local`, `fn_reservar`, `fn_mis_reservas`, `fn_cancelar_reserva` | HTTPS (PostgREST) | Repository |
 | Pagos | Base de datos | `fn_estado_pago`, `fn_registrar_pago`, `fn_revisar_pago`... | HTTPS (PostgREST) | Repository |
 | Pagos | Almacenamiento | Sube capturas y crea enlaces firmados | HTTPS/REST | Adapter |
 | Pagos | OpenRouter | Lectura del comprobante con modelos de respaldo | HTTPS/REST | Adapter |
 | Cuentas | Supabase Auth | Usuario de la sesión y `fn_mi_perfil` | HTTPS | — |
 | Agenda | Base de datos | `fn_agenda_local`, `fn_reserva_manual`, `fn_gestionar_reserva`, `fn_bloquear_horario`... | HTTPS (PostgREST) | Repository |
-| Locales | Base de datos | `fn_config_local`, `fn_guardar_servicios`, `fn_guardar_cancha`, `fn_locales_admin`... | HTTPS (PostgREST) | Repository + Decorator (renueva la ficha y el mapa) |
+| Locales | Base de datos | `fn_config_local`, `fn_guardar_servicios`, `fn_guardar_cancha`, `fn_locales_admin`, `fn_reservas_local`... | HTTPS (PostgREST) | Repository + Decorator (renueva la ficha y el mapa) |
 | Usuarios | Base de datos | `fn_usuarios_admin`, `fn_cambiar_rol`, `fn_cambiar_estado_usuario` | HTTPS (PostgREST) | Repository |
 | Soporte | Base de datos | `fn_ajustes_publicos`, `fn_guardar_ajustes` | HTTPS (PostgREST) | Repository + caché `"use cache"` |
 | Asistente | Base de datos | `fn_cupo_asistente`, `fn_config_ia`, `fn_registrar_ia_asistente`, `fn_uso_ia_hoy` | HTTPS (PostgREST) | Repository |

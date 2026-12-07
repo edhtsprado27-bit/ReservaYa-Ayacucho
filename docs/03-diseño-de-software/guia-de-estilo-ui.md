@@ -46,6 +46,7 @@ Todos están en `:root` de `globals.css`; los componentes usan las variables, no
 | Blanco sobre `--wsp` | 5,58 |
 | `--tenue` sobre blanco / sobre `--franja` | 7,02 / 6,24 |
 | `--tinta` sobre `--fondo` | 15,25 |
+| Etiqueta del directorio `#3f4a44` sobre `#e9ecea` | 7,76 |
 
 ## 3. Letras
 
@@ -72,7 +73,9 @@ Las dos se cargan con `next/font` (sin pedidos a Google desde el navegador del u
 | Precio | `.precio` | Pastilla verde clara con texto verde |
 | Horas de la grilla | `.turno` | Libre = blanca; **elegida = lima con borde verde noche de 2 px**; ocupada = rayada y con la palabra «Ocupada»; tuya = verde noche |
 | Barra de la reserva | `.resumen-reserva` | Marcador oscuro que se queda abajo al bajar la página: fecha, hora, total, «Reservar» en lima y los avisos (por ejemplo, si otra persona tomó la hora) |
-| Marcadores del mapa | `.ry-pin` | Verde noche con punto lima; el elegido se invierte (lima con punto verde noche) |
+| Marcadores del mapa | `.ry-pin` | Verde noche con punto lima; el elegido se invierte (lima con punto verde noche). **Directorio** (`.ry-pin--directorio`): gris liso con punto blanco; en revisión: gris con borde punteado. El color nunca va solo: la tarjeta y la ventanita dicen «Directorio · aún sin reservas» |
+| Etiquetas | `.etiqueta`, `.etiqueta--revision`, `.etiqueta--directorio` | Pastillas pequeñas: «Ejemplo», «En revisión» (ámbar) y «Directorio · aún sin reservas» (gris) |
+| Ficha del directorio | `.directorio-panel`, `.directorio-dueno` | En vez de la grilla: aviso, «Cómo llegar» y un recuadro punteado para el dueño con sus dos botones de WhatsApp |
 | Chat del asistente | `.chat-*` | Mensajes del jugador en verde noche; horas sugeridas como en la grilla, la pedida en lima |
 | Login 3D | `login.module.css` | Estadio de noche, tarjeta lima y paneles LED con «RESERVAYA» en lima |
 

@@ -204,12 +204,12 @@ export async function POST(request: Request) {
 
 | Módulo | Puertos (dominio) | Casos de uso (aplicación) | Implementaciones (infraestructura) |
 |---|---|---|---|
-| Catálogo | `CatalogoRepositorio` | `verCatalogo`, `registrarCancha`, `corregirCancha`, `quitarCancha`, `verPendientes`, `verMisPublicadas`, `revisarCancha` | `SupabaseCatalogoRepositorio`, `CatalogoEnCache` (Decorator) |
+| Catálogo | `CatalogoRepositorio` | `verCatalogo`, `registrarCancha` (también en el directorio), `corregirCancha`, `quitarCancha`, `verPendientes`, `verMisPublicadas`, `revisarCancha` | `SupabaseCatalogoRepositorio`, `CatalogoEnCache` (Decorator: se renueva al aprobar o al publicar en el directorio) |
 | Reservas | `ReservasRepositorio` | `verLocal`, `verDisponibilidad`, `reservarHorario`, `verMisReservas`, `cancelarReserva` | `SupabaseReservasRepositorio` |
 | Pagos | `PagosRepositorio`, `AlmacenComprobantes`, `LectorComprobantes` | `enviarComprobante`, `verEstadoPago`, `verPagosPorRevisar`, `revisarPago`, `verMisLocalesPago`, `guardarDatosPago` | `SupabasePagosRepositorio`, `SupabaseAlmacenComprobantes`, `OpenRouterLectorComprobantes` |
 | Cuentas | — | — (sin capa de aplicación: registro, ingreso y contraseña los resuelve Supabase Auth) | `obtenerCuenta` y `obtenerPerfil` en `infraestructura/perfil.ts` (perfil activo o suspensión con motivo), con Supabase Auth + `fn_mi_perfil`; reglas de roles en `dominio/roles.ts` |
 | Agenda | `AgendaRepositorio` | `verLocalesConAgenda`, `verAgenda`, `anotarReserva`, `gestionarReserva`, `bloquearHorario`, `quitarBloqueo` | `SupabaseAgendaRepositorio` |
-| Locales | `LocalesRepositorio` | `verMisLocales`, `verConfiguracion`, `guardarAjustesLocal`, `guardarServiciosLocal`, `guardarCanchaDelLocal`, `agregarCanchaAlLocal`, `quitarCanchaDelLocal`, `verLocalesAdmin`, `gestionarLocal` | `SupabaseLocalesRepositorio`, `LocalesConVistasFrescas` (Decorator: renueva la ficha y el mapa) |
+| Locales | `LocalesRepositorio` | `verMisLocales`, `verConfiguracion`, `guardarAjustesLocal`, `guardarServiciosLocal`, `guardarCanchaDelLocal`, `agregarCanchaAlLocal`, `quitarCanchaDelLocal`, `verLocalesAdmin`, `gestionarLocal` (asignar dueño, suspender, reactivar, activar reservas o pasar al directorio) | `SupabaseLocalesRepositorio`, `LocalesConVistasFrescas` (Decorator: renueva la ficha y el mapa) |
 | Usuarios | `UsuariosRepositorio` | `verUsuarios`, `gestionarUsuario` | `SupabaseUsuariosRepositorio` |
 | Soporte | `AjustesRepositorio` | `verAjustesPublicos`, `guardarAjustesPlataforma` | `SupabaseAjustesRepositorio`, lectura con `"use cache"` y Decorator que renueva la caché al guardar |
 | Asistente | `FuenteCanchas`, `InterpreteIA`, `ControlIA` | `consultarAsistente` (reglas → IA si hace falta → búsqueda en datos reales) | `fuentePublica()` (catálogo en caché, ficha `"use cache"` y grilla), `OpenRouterInterprete` (Adapter), `SupabaseControlIA` (cupo, configuración y registro) |

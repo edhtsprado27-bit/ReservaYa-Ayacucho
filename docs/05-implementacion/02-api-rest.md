@@ -10,8 +10,8 @@
 
 | Método | Ruta | Quién | Descripción | Respuesta correcta |
 |---|---|---|---|---|
-| GET | `/api/canchas` | Público | Canchas publicadas (aprobadas) para el mapa y la lista | `200 { canchas, total, generado }` |
-| POST | `/api/canchas` | Dueño o admin | Registra una cancha; queda en revisión | `201 { ok, id, slug, estado }` |
+| GET | `/api/canchas` | Público | Canchas publicadas (aprobadas) para el mapa y la lista; cada una dice si recibe reservas (`reservas: false` = directorio) | `200 { canchas, total, generado }` |
+| POST | `/api/canchas` | Dueño o admin | Registra una cancha; queda en revisión. Con `directorio: true` (solo admin) se publica al instante en el directorio, sin teléfono ni precio | `201 { ok, id, slug, estado }` |
 | PUT | `/api/canchas/{id}` | Dueño de la cancha o admin | Corrige una cancha que sigue en revisión (devuelve un id nuevo) | `200 { ok, id, slug, estado }` |
 | DELETE | `/api/canchas/{id}` | Dueño de la cancha o admin | Quita una cancha que sigue en revisión | `200 { ok }` |
 | GET | `/api/canchas/mias` | Con sesión | Canchas en revisión que la persona puede ver | `200 { canchas }` |
@@ -35,7 +35,7 @@
 | PUT | `/api/dueno/canchas/{id}` | Dueño del local o admin | `{ nombre, deporte, techada, maxMinutos, horario: [{ dia, abre, cierra }], precio, precioPunta?, puntaDesde? }` | `200 { ok, cancha: { id, slug, fueraDeHorario } }` |
 | DELETE | `/api/dueno/canchas/{id}` | Dueño del local o admin | Deja de ofrecer la cancha (sin reservas pendientes y no la última) | `200 { ok }` |
 | GET | `/api/admin/locales` | Admin | Locales publicados y suspendidos con su dueño | `200 { ok, locales }` |
-| PATCH | `/api/admin/locales/{id}` | Admin | `{ accion: "asignar_dueno", correo }` \| `{ accion: "suspender", motivo }` \| `{ accion: "reactivar" }` | `200 { ok, local }` |
+| PATCH | `/api/admin/locales/{id}` | Admin | `{ accion: "asignar_dueno", correo }` \| `{ accion: "suspender", motivo }` \| `{ accion: "reactivar" }` \| `{ accion: "activar_reservas" }` \| `{ accion: "pasar_a_directorio" }` | `200 { ok, local }` |
 | GET | `/api/admin/usuarios?buscar=&filtro=` | Admin | Hasta 100 cuentas; busca por nombre, correo o celular; filtro `todos`, `jugadores`, `duenos`, `admins`, `suspendidos` | `200 { ok, usuarios }` |
 | PATCH | `/api/admin/usuarios/{id}` | Admin | `{ accion: "cambiar_rol", rol: "jugador" \| "dueno" }` \| `{ accion: "suspender", motivo }` \| `{ accion: "reactivar" }` | `200 { ok, usuario }` |
 | PUT | `/api/admin/ajustes` | Admin | WhatsApp de ayuda: `{ whatsappSoporte: "966123456" }` (`""` = quitar el botón) | `200 { ok, ajustes }` |
@@ -81,7 +81,7 @@ Todas las rutas responden los errores con el mismo formato: `{ ok: false, codigo
 | 401 | Sin sesión | `SIN_SESION` |
 | 403 | Sin permiso | `SOLO_DUENOS`, `SOLO_ADMIN`, `LOCAL_AJENO`, `USUARIO_ES_ADMIN` |
 | 404 | No existe o no es tuyo | `RESERVA_NO_ENCONTRADA`, `PROPUESTA_NO_ENCONTRADA`, `PAGO_NO_ENCONTRADO`, `BLOQUEO_NO_ENCONTRADO`, `LOCAL_NO_ENCONTRADO`, `CANCHA_NO_ENCONTRADA`, `USUARIO_NO_ENCONTRADO`, `CUENTA_NO_ENCONTRADA` |
-| 409 | Conflicto | `HORARIO_OCUPADO`, `HORARIO_CERRADO`, `PAGO_YA_ENVIADO`, `RESERVA_VENCIDA`, `LOCAL_DUPLICADO`, `ACCION_NO_PERMITIDA`, `HAY_RESERVAS`, `YA_BLOQUEADO`, `CANCHA_DUPLICADA`, `CANCHA_CON_RESERVAS`, `ULTIMA_CANCHA`, `DUENO_CON_LOCALES`, `CUENTA_SIN_CAMBIO` |
+| 409 | Conflicto | `HORARIO_OCUPADO`, `HORARIO_CERRADO`, `PAGO_YA_ENVIADO`, `RESERVA_VENCIDA`, `LOCAL_DUPLICADO`, `ACCION_NO_PERMITIDA`, `HAY_RESERVAS`, `YA_BLOQUEADO`, `CANCHA_DUPLICADA`, `CANCHA_CON_RESERVAS`, `ULTIMA_CANCHA`, `DUENO_CON_LOCALES`, `CUENTA_SIN_CAMBIO`, `LOCAL_SIN_RESERVAS` (reservar en un local del directorio), `FALTAN_PRECIOS`, `FALTA_YAPE`, `TIENE_RESERVAS_FUTURAS`, `LOCAL_SIN_CAMBIO` |
 | 413 | Archivo muy grande | `IMAGEN_GRANDE` |
 | 429 | Demasiados pedidos | `DEMASIADAS_PENDIENTES`, `DEMASIADAS_PROPUESTAS`, `DEMASIADOS_MENSAJES` |
 | 500 / 502 | Falla de configuración o de Supabase | `FALTA_CONFIGURAR_SUPABASE`, `SIN_CONEXION`, `DESCONOCIDO` |
@@ -137,12 +137,12 @@ Ejemplo:
 | Capa | Qué se guarda | Tiempo | Cuándo se renueva |
 |---|---|---|---|
 | CDN (Vercel) | `GET /api/canchas` | 60 s (y hasta 5 min viejo mientras se renueva) | Al vencer |
-| Memoria del servidor | Catálogo de canchas (`CatalogoEnCache`) | 30 s | Al vencer o al aprobar una cancha |
+| Memoria del servidor | Catálogo de canchas (`CatalogoEnCache`) | 30 s | Al vencer, al aprobar una cancha o al publicarla en el directorio |
 | CDN (Vercel) | `GET /api/disponibilidad` | 5 s (y hasta 15 s viejo) | Al vencer; tras un choque la web pide sin caché |
-| Caché de Next.js (`"use cache"`) | Ficha pública del local | 1 min | Al vencer o al cambiar precios, horario, servicios o el estado del local |
+| Caché de Next.js (`"use cache"`) | Ficha pública del local | 1 min | Al vencer o al cambiar precios, horario, servicios, el estado del local o si recibe reservas (directorio) |
 | Caché de Next.js (`"use cache"`, etiqueta `ajustes-publicos`) | WhatsApp de ayuda (botón "Ayuda" de todas las páginas) | horas | Al guardarlo en `/admin` (`revalidateTag`, al instante) |
 | ~~Redis (Upstash)~~ | Pospuesto (ADR-013): el CDN ya es la caché compartida entre instancias | — | — |
 | Memoria del servidor | Mensajes al asistente por IP | 1 min | Al vencer (freno aproximado: cada instancia lleva su cuenta) |
 | Sin caché (`private, no-store`) | Reservas, pagos, datos de la cuenta y respuestas del asistente | — | Nunca se guardan en caché compartida. El asistente sí lee el catálogo en memoria y la ficha en caché |
 
-> Aunque la grilla en caché muestre libre un horario recién tomado, **la base de datos igual impide la doble reserva**: el segundo pedido recibe `409`.
+> Aunque la grilla en caché muestre libre un horario recién tomado, **la base de datos igual impide la doble reserva**: el segundo pedido recibe `409`. Lo mismo con el directorio: aunque el CDN siga mostrando por un minuto un local recién pasado al directorio, la base rechaza la reserva (`LOCAL_SIN_RESERVAS`).

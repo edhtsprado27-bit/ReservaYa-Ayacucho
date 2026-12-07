@@ -39,7 +39,7 @@
 
 | Paso | Acción |
 |---|---|
-| 1 | Crear el proyecto en Supabase y ejecutar en el SQL Editor el esquema inicial y las migraciones de `database/migrations/` en orden (004 → 013) |
+| 1 | Crear el proyecto en Supabase y ejecutar en el SQL Editor el esquema inicial y las migraciones de `database/migrations/` en orden (004 → 014) |
 | 2 | En Supabase Auth → URL Configuration: Site URL `https://www.reservaya-ayacucho.app` y Redirect URLs `http://localhost:3000/**`, `https://reservaya-ayacucho.vercel.app/**` y `https://www.reservaya-ayacucho.app/**` |
 | 3 | Crear el proyecto en Vercel con **Root Directory** `apps/web` y cargar las variables de entorno |
 | 4 | Hacer push a `main`: Vercel compila (`next build`) y publica |

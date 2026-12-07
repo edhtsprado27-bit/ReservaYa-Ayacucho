@@ -1,7 +1,7 @@
 # Pruebas E2E (de punta a punta) con Playwright
 
-> **Proyecto:** ReservaYa Ayacucho · **Herramientas:** Playwright 1.63 (Chromium), PostgreSQL 16, GitHub Actions · **Versión:** 1.2 (22/11/2026)  
-> **Specs:** `specs/011-pruebas-e2e/spec.md`, `specs/012-servicios-usuarios-whatsapp/spec.md`, `specs/013-asistente-ia/spec.md` · **Código:** `apps/web/pruebas-e2e/` y `apps/web/playwright.config.ts`
+> **Proyecto:** ReservaYa Ayacucho · **Herramientas:** Playwright 1.63 (Chromium), PostgreSQL 16, GitHub Actions · **Versión:** 1.3 (07/12/2026)  
+> **Specs:** `specs/011-pruebas-e2e/spec.md`, `specs/012-servicios-usuarios-whatsapp/spec.md`, `specs/013-asistente-ia/spec.md`, `specs/019-directorio-de-canchas/spec.md` · **Código:** `apps/web/pruebas-e2e/` y `apps/web/playwright.config.ts`
 
 ---
 
@@ -23,7 +23,7 @@ Playwright (Chromium)  ──▶  Web de ReservaYa compilada (next build + next 
                              /storage/v1  subir la captura del pago y verla con enlace firmado
                                   │  cada pedido con el rol anon/authenticated y el usuario del JWT
                                   ▼
-                           PostgreSQL 16 con database/supabase_inicial.sql + migraciones 004 a 013
+                           PostgreSQL 16 con database/supabase_inicial.sql + migraciones 004 a 014
 ```
 
 | Pieza | ¿Real o de prueba? |
@@ -47,7 +47,7 @@ Playwright (Chromium)  ──▶  Web de ReservaYa compilada (next build + next 
 | `jugador2@e2e.pe`, `jugador3@e2e.pe` (Ana Torres, Pedro Rojas) | Jugadores | Doble reserva simultánea; Pedro además se pasa a dueño y se suspende |
 | Una cuenta nueva por ejecución | Jugador | Se registra durante la prueba |
 
-Las contraseñas solo existen en esa base de pruebas (se guardan cifradas con scrypt). Locales: **Complejo Los Andes** (publicado, Yape configurado; Cancha 1 fútbol S/ 60 y S/ 80 desde las 18:00, Cancha 2 vóley S/ 40), **La Canchita del Barrio** (publicada, sin dueño) y **Grass Pendiente** (en revisión). Todas atienden de 06:00 a 23:00. Las pruebas usan siempre el día de **mañana** para tener todas las horas por delante.
+Las contraseñas solo existen en esa base de pruebas (se guardan cifradas con scrypt). Locales: **Complejo Los Andes** (publicado, Yape configurado; Cancha 1 fútbol S/ 60 y S/ 80 desde las 18:00, Cancha 2 vóley S/ 40), **La Canchita del Barrio** (publicada, sin dueño), **Grass Pendiente** (en revisión) y **Grass del Directorio** (en el directorio, sin dueño; ya tiene precio y Yape para probar «Activar reservas»). Todas atienden de 06:00 a 23:00. Las pruebas usan siempre el día de **mañana** para tener todas las horas por delante.
 
 ---
 
@@ -76,6 +76,9 @@ Las contraseñas solo existen en esa base de pruebas (se guardan cifradas con sc
 | 23 | `celular.spec.ts` | En el celular (Pixel 7) | Buscar, abrir la cancha, elegir hora y ver el total, sin que la página se salga de la pantalla |
 | 24 | `salud.spec.ts` | **Integración de componentes** (Sprint 3) | `GET /api/salud` responde `200`, sin caché, con la base de datos y la autenticación `ok`; `GET /api/canchas` trae los locales de PostgreSQL y la portada los muestra |
 | 25 | `mapa.spec.ts` | **Volver al mapa** (botón atrás y adelante) | Al regresar desde la ficha de una cancha, el mapa vuelve a dibujarse con sus pines y la página no falla |
+| 26 | `directorio.spec.ts` | **Publicar en el directorio** (RF16) | El admin abre «+ Agregar cancha»: «Solo directorio» viene marcado y no pide teléfono ni precio; al publicar, la tarjeta dice «Directorio · aún sin reservas» con «Ver ficha». Un visitante la ve al instante, sin «Reservar», con el pin gris |
+| 27 | `directorio.spec.ts` | **Ficha del directorio** | Aviso «Este local todavía no recibe reservas en ReservaYa», «Cómo llegar» y sin grilla; con el WhatsApp de ayuda, los botones «Activa las reservas gratis» y «Pedir que lo quitemos» con el mensaje escrito. `POST /api/reservas` en su cancha → `409 LOCAL_SIN_RESERVAS` |
+| 28 | `directorio.spec.ts` | **Activar reservas y volver al directorio** | Sin precio ni Yape → mensaje claro; con precio y Yape → «ya recibe reservas» y la ficha muestra la grilla; «Pasar al directorio» → la ficha vuelve al aviso. Los locales del directorio no tienen «Agenda» |
 
 ---
 
@@ -86,6 +89,8 @@ Ejecución del 20/11/2026 (simulación completa del CI en una copia limpia del r
 Ejecución del 21/11/2026, con servicios, gestión de usuarios y WhatsApp (paso 9): **21 de 21 pruebas pasan, en unos 2 minutos**, desde una base nueva con las migraciones 004 a 012.
 
 Ejecución del 22/11/2026, con el asistente de canchas (paso 10): **23 de 23 pruebas pasan, en unos 2 minutos**, desde una base nueva con las migraciones 004 a 013. Las pruebas corren sin clave de OpenRouter, así que el asistente responde con sus reglas: es el mismo modo que se usa en producción cuando la IA falla o se acaba el cupo (EQ-03).
+
+Ejecución del 07/12/2026, con el directorio de canchas (spec 019, `directorio.spec.ts`): **28 de 28 pruebas pasan, en 1,9 minutos**, desde una base nueva con las migraciones 004 a 014. Las 25 anteriores pasan sin cambios.
 
 Ejecución del 03/12/2026, con la prueba de integración del Sprint 3 (`salud.spec.ts`) y la del mapa al volver atrás (`mapa.spec.ts`): **25 de 25 pruebas pasan, en 1,5 minutos**, desde una base nueva con las migraciones 004 a 013.
 
@@ -108,8 +113,15 @@ Ejecución del 03/12/2026, con la prueba de integración del Sprint 3 (`salud.sp
 | ![Asistente de canchas](../../img/evidencias/e2e-asistente.png) | **Asistente:** entendió local, deporte, día y hora sin IA; muestra las horas libres reales (la pedida, resaltada) y cada una abre la grilla con esa hora elegida. También responde dudas frecuentes. |
 | ![Uso de la IA hoy en el panel del admin](../../img/evidencias/e2e-uso-ia-admin.png) | **Uso de la IA hoy (admin):** consultas del asistente de su límite y comprobantes leídos, para cuidar los 50 pedidos diarios del plan gratis. |
 
+| Evidencia (directorio, spec 019) | |
+|---|---|
+| ![Mapa con canchas del directorio](../../img/evidencias/e2e-directorio-mapa.png) | **Mapa:** pin gris y etiqueta «Directorio · aún sin reservas» con «Ver ficha»; las que reciben reservas siguen con pin verde y «Reservar». |
+| ![Ficha de un local del directorio](../../img/evidencias/e2e-directorio-ficha.png) | **Ficha:** cómo llegar, sin grilla, y los botones para que el dueño pida activar sus reservas o que lo quiten (enlaces `wa.me`). |
+| ![Locales del directorio en el panel del admin](../../img/evidencias/e2e-directorio-admin.png) | **Admin:** filtros, qué le falta a cada local para activarse y el mensaje de la base cuando falta el precio. |
+
 ### Lo que encontraron las pruebas
 
+- **Directorio (07/12/2026):** al probar el formulario «+ Agregar cancha» se vio que sus campos salían muy altos desde el rediseño: `.campo` tiene `flex: 1 1 260px` y, dentro de una etiqueta en columna, eso es alto y no ancho. Se corrigió con `flex: none` en los formularios en columna (el mismo arreglo que ya tenía el selector de la agenda) y se revisaron todas las pantallas: ningún campo pasa de 60 px.
 - **Sprint 3 (03/12/2026):** al volver al mapa con el botón **atrás** la página mostraba «This page couldn't load» (consola: «Map container is being reused by another instance»). Next.js 16 guarda la página anterior oculta para volver al instante; al ocultarla, react-leaflet destruía el mapa de Leaflet pero el componente conservaba su estado y, al volver, intentaba usar el mapa destruido. Se encontró en el ensayo de la demostración, se reprodujo con `mapa.spec.ts` y se corrigió en `MapaCanchas.tsx`: el mapa se quita mientras la página está oculta y se crea de nuevo al volver a verse.
 - Al reabrir unas horas bloqueadas, **la misma pestaña** que ya tenía la grilla abierta podía seguir viendo "Cerrada" durante unos segundos al recargar. No es un error: la grilla se guarda en caché con `stale-while-revalidate` (5 s en el CDN y hasta 15 s de copia anterior) a propósito, para aguantar mucho tráfico (EQ-01, ADR-013). La reserva igual la decide la base de datos. La prueba quedó revisando como otro visitante, y el comportamiento quedó documentado aquí.
 - **Paso 10:** la prueba de usuarios a veces tocaba «Reactivar» en la lista anterior, antes de que llegara la lista filtrada por «Suspendidas». Al llegar, la pantalla se arma de nuevo y el aviso «puede volver a ingresar» se perdía. No era un error de la web sino de la prueba: ahora espera a que el filtro «Suspendidas» quede marcado antes de seguir.
@@ -124,9 +136,10 @@ El trabajo **"Pruebas E2E (Playwright)"** de `.github/workflows/ci.yml` corre de
 |---|---|
 | Servicio `postgres:16` | PostgreSQL vacío solo para esta ejecución |
 | `npx playwright install --with-deps chromium` | Navegador |
-| `npm run e2e:base` | Crea la base: imitación de Supabase + esquema + migraciones 004 a 013 + datos |
+| `npm run e2e:base` | Crea la base: imitación de Supabase + esquema + migraciones 004 a 014 + datos |
+| `psql … -f ../../database/pruebas/014_directorio.sql` | Prueba las reglas del directorio en esa base (46 casos, se deshacen al final) |
 | `npm run build` | Compila la web apuntando al Supabase de pruebas |
-| `npm run e2e` | Levanta el Supabase de pruebas y la web, y ejecuta las 25 pruebas |
+| `npm run e2e` | Levanta el Supabase de pruebas y la web, y ejecuta las 28 pruebas |
 | Resumen | Tabla con cada prueba en la página de la ejecución |
 | Artefactos | `informe-e2e` (informe HTML de Playwright) y `evidencias-e2e` (capturas y un video por prueba), 30 días |
 

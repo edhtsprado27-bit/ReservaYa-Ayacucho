@@ -3,7 +3,7 @@
 > **Proyecto:** ReservaYa Ayacucho · **Sprint:** 3 (integración y despliegue) · **Versión:** 1.0 (03/12/2026)  
 > **Spec:** `specs/018-integracion-y-despliegue/spec.md` · **Despliegue:** [`03-despliegue.md`](03-despliegue.md)
 
-El sistema está **desplegado y sus componentes se comunican en producción**: la aplicación Next.js en Vercel atiende la web y la API REST, y habla con Supabase (PostgreSQL, Auth y Storage) y con OpenRouter. La comunicación se comprueba en vivo con `GET /api/salud` y en cada push con 25 pruebas E2E que recorren los flujos completos.
+El sistema está **desplegado y sus componentes se comunican en producción**: la aplicación Next.js en Vercel atiende la web y la API REST, y habla con Supabase (PostgreSQL, Auth y Storage) y con OpenRouter. La comunicación se comprueba en vivo con `GET /api/salud` y en cada push con 28 pruebas E2E que recorren los flujos completos.
 
 ---
 
@@ -42,7 +42,7 @@ flowchart TB
 | Aplicación (web + API) | Vercel, proyecto `reservaya-ayacucho`, Root Directory `apps/web` | Variables `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `OPENROUTER_API_KEY` (Secret) |
 | CDN y HTTPS | Vercel | `Cache-Control` en cada respuesta pública; certificado automático |
 | Dominio | Name.com | `A @ → 216.198.79.1` y `CNAME www → Vercel`; `reservaya-ayacucho.app` redirige con 308 a `www` |
-| Base de datos | Supabase PostgreSQL | `database/supabase_inicial.sql` + migraciones 004 a 013; `pg_cron` libera apartados vencidos |
+| Base de datos | Supabase PostgreSQL | `database/supabase_inicial.sql` + migraciones 004 a 014; `pg_cron` libera apartados vencidos |
 | Cuentas | Supabase Auth | Site URL y Redirect URLs del dominio propio y de `localhost` |
 | Archivos | Supabase Storage | Bucket privado `comprobantes`, solo enlaces firmados de 15 min |
 | IA | OpenRouter | Modelos `:free` definidos en la tabla `ai_model_configs` |
@@ -120,7 +120,7 @@ sequenceDiagram
 flowchart LR
     P["git push a main"] --> GH["GitHub"]
     subgraph GA["GitHub Actions · ci.yml"]
-        A1["ESLint y TypeScript"] --> A2["Jest + cobertura"] --> A3["Build"] --> A4["E2E Playwright"]
+        A1["ESLint y TypeScript"] --> A2["Jest + cobertura"] --> A3["Build"] --> A4["Reglas SQL + E2E Playwright"]
     end
     subgraph VC["Vercel"]
         V1["next build"] --> V2["Producción<br/>www.reservaya-ayacucho.app"]
@@ -134,9 +134,10 @@ Las dos ramas corren en paralelo: si una prueba falla, el commit queda en rojo e
 | Paso | Herramienta | Resultado |
 |---|---|---|
 | Revisar estilo y tipos | ESLint, TypeScript | Sin errores |
-| Pruebas unitarias e integración | Jest | 399 pruebas, cobertura de líneas sobre 99 % (mínimo 80 %) |
+| Pruebas unitarias e integración | Jest | 420 pruebas, cobertura de líneas sobre 99 % (mínimo 80 %) |
 | Compilar | `next build` | Aplicación lista para Vercel |
-| Pruebas E2E | Playwright contra PostgreSQL 16 con el esquema y las migraciones reales | 25 pruebas: jugador, dueño, admin, celular, doble reserva, mapa al volver atrás, salud |
+| Reglas de la base | `psql` sobre la misma base de pruebas | 46 comprobaciones del directorio (`database/pruebas/014_directorio.sql`), en una transacción que se deshace |
+| Pruebas E2E | Playwright contra PostgreSQL 16 con el esquema y las migraciones reales | 28 pruebas: jugador, dueño, admin, celular, doble reserva, mapa al volver atrás, salud, directorio |
 | Publicar | Vercel | Cada push a `main` queda en producción en 1 a 2 minutos |
 | Migraciones | Supabase SQL Editor | Se ejecutan **antes** del push que las necesita (ver `03-despliegue.md`) |
 

@@ -6,7 +6,7 @@ PRADO GOMEZ EDHTS YHURDIN
 
 ## Descripción
 
-Plataforma para buscar, reservar y pagar canchas sintéticas en los distritos de Huamanga (Ayacucho, Carmen Alto, San Juan Bautista, Jesús Nazareno, Andrés Avelino Cáceres), con disponibilidad en tiempo real, mapa de locales con rutas en Google Maps y Waze, pagos por Yape/Plin y un asistente con inteligencia artificial.
+Plataforma para buscar, reservar y pagar canchas sintéticas en los distritos de Huamanga (Ayacucho, Carmen Alto, San Juan Bautista, Jesús Nazareno, Andrés Avelino Cáceres), con disponibilidad en tiempo real, mapa de locales con rutas en Google Maps y Waze, pagos por Yape/Plin y un asistente con inteligencia artificial. El mapa también muestra, como directorio, las canchas que todavía no reciben reservas por la web (spec 019).
 
 | | Dirección |
 |---|---|
@@ -59,7 +59,8 @@ ReservaYa-Ayacucho/
 │   └── .env.example           Variables de entorno de ejemplo
 ├── database/
 │   ├── supabase_inicial.sql   Esquema inicial (tablas, restricciones, distritos)
-│   ├── migrations/            Funciones, permisos y cambios (004 a 013, en orden)
+│   ├── migrations/            Funciones, permisos y cambios (004 a 014, en orden)
+│   ├── pruebas/               Pruebas de las reglas de la base (se corren en la base local)
 │   └── analisis/              Consultas de análisis de la base
 ├── docs/                      Documentación (análisis, arquitectura, diseño, C4, implementación, pruebas)
 ├── specs/                     Constitución SDD y especificaciones de cada funcionalidad
@@ -85,7 +86,7 @@ Hay dos formas de tener la base de datos.
 ### Opción A · Con tu propio proyecto de Supabase (igual que producción)
 
 1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
-2. En **SQL Editor** ejecuta, en este orden: `database/supabase_inicial.sql` y luego `database/migrations/004_…` hasta `013_…`.
+2. En **SQL Editor** ejecuta, en este orden: `database/supabase_inicial.sql` y luego `database/migrations/004_…` hasta `014_…`.
 3. En **Authentication → URL Configuration** agrega `http://localhost:3000/**` a las Redirect URLs.
 4. Copia `apps/web/.env.example` como `apps/web/.env.local` y completa la URL y la clave **publishable** del proyecto (Project Settings → API Keys). `OPENROUTER_API_KEY` es opcional: sin ella los pagos pasan a revisión manual y el asistente responde con reglas.
 5. Inicia la web:
@@ -134,6 +135,7 @@ Cuentas de ejemplo (contraseña `Prueba-E2E-2026`): `jugador@e2e.pe`, `dueno@e2e
 | `npm run test:cobertura` | Pruebas con reporte de cobertura |
 | `npm run lint` / `npm run typecheck` | Revisar estilo y tipos |
 | `npm run e2e:base` y `npm run e2e` | Crear la base de pruebas y ejecutar las pruebas E2E (Playwright) |
+| `psql "$E2E_DATABASE_URL" -f ../../database/pruebas/014_directorio.sql` | Probar las reglas del directorio en la base de pruebas (después de `npm run e2e:base`) |
 
 Pruebas de carga con k6: ver [`pruebas-carga/README.md`](pruebas-carga/README.md).
 
