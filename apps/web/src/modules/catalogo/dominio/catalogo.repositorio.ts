@@ -4,15 +4,16 @@
 
 import type { CanchaBD, NuevaCancha } from "./cancha";
 
-export type RegistroCancha = { id: string; slug: string; estado: string };
+export type RegistroCancha = { id: string; slug: string; estado: string; reservas?: boolean };
 export type CanchaRevisada = { id: string; nombre: string; estado: string };
 export type Catalogo = { canchas: CanchaBD[]; generado: string };
-export type CanchaPublicada = { id: string; nombre: string; direccion: string; distrito: string | null };
+/** reservas = false: el local está en el directorio (spec 019) */
+export type CanchaPublicada = { id: string; nombre: string; direccion: string; distrito: string | null; reservas: boolean };
 
 export interface CatalogoRepositorio {
   /** Canchas aprobadas (públicas) para el mapa y la lista */
   leerPublicadas(): Promise<Catalogo>;
-  /** Registra una cancha nueva: queda en revisión */
+  /** Registra una cancha nueva: queda en revisión (o, si es del directorio, publicada sin reservas) */
   proponer(cancha: NuevaCancha): Promise<RegistroCancha>;
   /** Corrige una cancha que sigue en revisión (devuelve un id nuevo) */
   reemplazar(id: string, cancha: NuevaCancha): Promise<RegistroCancha>;

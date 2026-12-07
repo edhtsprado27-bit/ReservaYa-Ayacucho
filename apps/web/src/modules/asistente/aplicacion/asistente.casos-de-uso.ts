@@ -117,7 +117,11 @@ export async function consultarAsistente(deps: DepsAsistente, datos: unknown): P
   const hoy = fechaLima(deps.ahora);
   const horaAhora = horaLima(deps.ahora);
   const pedido = validarPedidoAsistente(datos, hoy);
-  const catalogo = await deps.fuente.publicadas().catch(() => null);
+  // Solo locales que reciben reservas: los del directorio no tienen horas que recomendar (spec 019)
+  const catalogo = await deps.fuente
+    .publicadas()
+    .then((cs) => cs.filter((c) => c.reservas !== false))
+    .catch(() => null);
 
   const reglas = interpretarConReglas(pedido.mensaje, {
     hoy,

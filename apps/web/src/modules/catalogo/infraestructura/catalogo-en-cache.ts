@@ -2,7 +2,7 @@
 // en memoria las canchas publicadas durante 30 s.
 //  - Varias visitas seguidas comparten una sola consulta a la base de datos.
 //  - La ruta /api/canchas además pide al CDN de Vercel que guarde la respuesta 60 s.
-//  - Al aprobar una cancha, la caché se borra para que aparezca al instante.
+//  - Al aprobar una cancha o publicarla en el directorio, la caché se borra para que aparezca al instante.
 // Se puede quitar o cambiar (por ejemplo, por Redis) sin tocar los casos de uso.
 
 import type { NuevaCancha } from "../dominio/cancha";
@@ -43,8 +43,10 @@ export class CatalogoEnCache implements CatalogoRepositorio {
   }
 
   // El resto de operaciones pasan directo al repositorio original
-  proponer(c: NuevaCancha) {
-    return this.origen.proponer(c);
+  async proponer(c: NuevaCancha) {
+    const r = await this.origen.proponer(c);
+    if (r.estado === "approved") this.invalidar(); // directorio: publicado al instante
+    return r;
   }
   reemplazar(id: string, c: NuevaCancha) {
     return this.origen.reemplazar(id, c);

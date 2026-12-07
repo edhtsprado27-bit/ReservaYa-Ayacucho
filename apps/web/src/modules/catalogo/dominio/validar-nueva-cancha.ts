@@ -20,6 +20,22 @@ export function validarNuevaCancha(x: unknown): NuevaCancha {
   if (!nombre || !distrito || lat === undefined || lng === undefined) throw crearError("DATOS_INVALIDOS");
 
   const precio = numero(o.precioDesde);
+  // En el directorio no se guarda teléfono ni precio: esos datos los da el dueño cuando acepta
+  if (o.directorio === true) {
+    return {
+      nombre,
+      distrito,
+      lat,
+      lng,
+      direccion: texto(o.direccion),
+      referencia: texto(o.referencia),
+      deportes: Array.isArray(o.deportes)
+        ? (o.deportes.filter((d) => typeof d === "string") as NuevaCancha["deportes"])
+        : undefined,
+      techada: o.techada === true,
+      directorio: true,
+    };
+  }
   return {
     nombre,
     distrito,

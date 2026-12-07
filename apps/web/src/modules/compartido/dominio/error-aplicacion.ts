@@ -28,7 +28,7 @@ export const MENSAJES: Record<string, { mensaje: string; status: number }> = {
   },
   FALTA_MIGRACION: {
     mensaje:
-      "Supabase no tiene las funciones nuevas. Ejecuta las migraciones 004 a 013 en el SQL Editor.",
+      "Supabase no tiene las funciones nuevas. Ejecuta las migraciones 004 a 014 en el SQL Editor.",
     status: 502,
   },
   SIN_SESION: { mensaje: "Inicia sesión para continuar.", status: 401 },
@@ -153,6 +153,24 @@ export const MENSAJES: Record<string, { mensaje: string; status: number }> = {
     status: 409,
   },
   CUENTA_SIN_CAMBIO: { mensaje: "La cuenta ya está en ese estado. Recarga la página.", status: 409 },
+  // Directorio de canchas (spec 019)
+  LOCAL_SIN_RESERVAS: {
+    mensaje: "Este local todavía no recibe reservas en ReservaYa: por ahora solo aparece en el directorio del mapa.",
+    status: 409,
+  },
+  FALTAN_PRECIOS: {
+    mensaje: "Para activar las reservas, el local necesita al menos una cancha con precio. El dueño lo carga en «Configurar mi local».",
+    status: 409,
+  },
+  FALTA_YAPE: {
+    mensaje: "Para activar las reservas, el local necesita su Yape o Plin para recibir los adelantos. El dueño lo carga en su panel.",
+    status: 409,
+  },
+  TIENE_RESERVAS_FUTURAS: {
+    mensaje: "Este local tiene reservas pendientes. Atiéndelas o cancélalas en la agenda antes de pasarlo al directorio.",
+    status: 409,
+  },
+  LOCAL_SIN_CAMBIO: { mensaje: "El local ya está así. Recarga la página.", status: 409 },
   // Asistente (paso 10)
   DEMASIADOS_MENSAJES: { mensaje: "Vas muy rápido. Espera un momento y vuelve a escribir.", status: 429 },
   DESCONOCIDO: { mensaje: "Ocurrió un error con la base de datos. Inténtalo de nuevo.", status: 500 },

@@ -83,6 +83,11 @@ export type LocalAdmin = {
   /** Celular del dueño (de su cuenta) y WhatsApp del local, para escribirles */
   duenoTelefono: string | null;
   whatsapp: string | null;
+  /** false = en el directorio: se ve en el mapa pero no recibe reservas (spec 019) */
+  reservas: boolean;
+  /** Lo que pide la base para activar las reservas: una cancha con precio y el Yape o Plin */
+  conPrecio: boolean;
+  conYape: boolean;
 };
 
 // Opciones de los formularios (las mismas reglas que valida la base)

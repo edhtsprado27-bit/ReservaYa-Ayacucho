@@ -56,4 +56,7 @@ export class LocalesConVistasFrescas implements LocalesRepositorio {
   cambiarEstado(localId: string, accion: "suspender" | "reactivar", motivo: string | null) {
     return this.yRefrescar(this.repo.cambiarEstado(localId, accion, motivo));
   }
+  cambiarReservas(localId: string, activar: boolean) {
+    return this.yRefrescar(this.repo.cambiarReservas(localId, activar));
+  }
 }

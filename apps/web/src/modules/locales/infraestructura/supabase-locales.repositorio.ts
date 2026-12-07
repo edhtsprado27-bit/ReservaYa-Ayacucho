@@ -1,5 +1,5 @@
 // Gestión de locales con Supabase (patrón Repository). Siempre con la sesión
-// de quien pide: las funciones de PostgreSQL (011_configuracion_local.sql y 012)
+// de quien pide: las funciones de PostgreSQL (011_configuracion_local.sql, 012 y 014)
 // comprueban que sea el dueño del local o el admin, y dejan cada cambio en audit_logs.
 
 import "server-only";
@@ -30,7 +30,12 @@ export class SupabaseLocalesRepositorio implements LocalesRepositorio {
   async misLocales(): Promise<LocalPropio[]> {
     const { data, error } = await this.db.rpc("fn_mis_locales_pago");
     if (error) throw traducir(error);
-    return ((data ?? []) as Json[]).map((f) => ({ id: String(f.id), nombre: String(f.nombre), estado: String(f.estado) as EstadoLocal }));
+    return ((data ?? []) as Json[]).map((f) => ({
+      id: String(f.id),
+      nombre: String(f.nombre),
+      estado: String(f.estado) as EstadoLocal,
+      reservas: f.reservas !== false,
+    }));
   }
 
   async config(localId: string) {
@@ -101,5 +106,10 @@ export class SupabaseLocalesRepositorio implements LocalesRepositorio {
   async cambiarEstado(localId: string, accion: "suspender" | "reactivar", motivo: string | null) {
     const d = await this.llamar("fn_cambiar_estado_local", { p_local: localId, p_accion: accion, p_motivo: motivo });
     return { ...cambio(d), estado: String(d.estado) as EstadoLocal, reservasFuturas: Number(d.reservas_futuras ?? 0) };
+  }
+
+  async cambiarReservas(localId: string, activar: boolean) {
+    const d = await this.llamar("fn_reservas_local", { p_local: localId, p_activar: activar });
+    return { ...cambio(d), reservas: Boolean(d.reservas) };
   }
 }

@@ -25,6 +25,7 @@ export function aLocal(j: Json): LocalPublico {
     minutosApartado: Number(j.minutos_apartado ?? 15),
     horasCancelacion: Number(j.horas_cancelacion ?? 6),
     servicios: ordenarServicios(Array.isArray(j.servicios) ? j.servicios : []),
+    reservas: j.reservas !== false, // antes de 014 todos recibían reservas
     canchas: canchas.map((c) => ({
       id: String(c.id),
       nombre: String(c.nombre),

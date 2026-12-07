@@ -4,7 +4,8 @@
 import type { AgendaDia } from "./agenda";
 import type { PedidoAccion, PedidoBloqueo, PedidoReservaManual } from "./pedidos-agenda";
 
-export type LocalDelDueno = { id: string; nombre: string; estado: string };
+/** reservas = false: local del directorio (aún no recibe reservas, así que no tiene agenda) */
+export type LocalDelDueno = { id: string; nombre: string; estado: string; reservas: boolean };
 
 export type ResultadoAccion = { id: string; estado: string; pagado: number; total: number };
 

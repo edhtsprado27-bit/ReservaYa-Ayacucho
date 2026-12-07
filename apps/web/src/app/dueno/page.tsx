@@ -73,6 +73,12 @@ async function Contenido() {
                 <span className="meta">
                   {v.distrito} · {v.direccion}
                 </span>
+                {!v.reservas && (
+                  <span className="meta">
+                    <span className="etiqueta etiqueta--directorio">Directorio · aún sin reservas</span> Carga tus precios en
+                    «Configurar mi local» y tu Yape o Plin aquí arriba; luego pide que activemos las reservas.
+                  </span>
+                )}
               </li>
             ))}
           </ul>

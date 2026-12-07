@@ -74,8 +74,11 @@ paths:
         "502": { $ref: "#/components/responses/ErrorLectura" }
     post:
       tags: [Catálogo]
-      summary: Registrar una cancha (queda en revisión)
-      description: Solo cuentas de dueño o administrador.
+      summary: Registrar una cancha (queda en revisión) o publicarla en el directorio
+      description: |
+        Solo cuentas de dueño o administrador. Queda en revisión hasta que el admin la apruebe.
+        Con `directorio: true` (solo admin, `fn_registrar_directorio`) se publica al instante en el
+        directorio: aparece en el mapa, sin teléfono ni precio, y no recibe reservas (spec 019).
       operationId: registrarCancha
       security: [{ sesion: [] }]
       requestBody:
@@ -85,7 +88,7 @@ paths:
             schema: { $ref: "#/components/schemas/NuevaCancha" }
       responses:
         "201":
-          description: Registrada, en revisión
+          description: Registrada (en revisión, o publicada en el directorio)
           content:
             application/json:
               schema: { $ref: "#/components/schemas/RegistroCancha" }
@@ -182,12 +185,16 @@ paths:
         "404": { $ref: "#/components/responses/Error" }
     patch:
       tags: [Administración]
-      summary: Asignar el dueño real, suspender o reactivar un local
+      summary: Asignar el dueño real, suspender o reactivar un local, o activar sus reservas
       description: |
         - `asignar_dueno`: la persona debe tener cuenta en ReservaYa con ese correo; si era jugador, pasa a ser dueño.
         - `suspender`: sale del mapa y no recibe reservas nuevas (`motivo` obligatorio, lo ve el dueño).
           Las reservas que ya tenía siguen en pie.
         - `reactivar`: vuelve a publicarse.
+        - `activar_reservas`: un local del directorio empieza a recibir reservas. Necesita una cancha con
+          precio (`FALTAN_PRECIOS`) y su Yape o Plin (`FALTA_YAPE`).
+        - `pasar_a_directorio`: sigue en el mapa, pero deja de recibir reservas. No se puede si tiene
+          reservas futuras (`TIENE_RESERVAS_FUTURAS`).
         Cada cambio queda en `audit_logs`.
       operationId: gestionarLocal
       security: [{ sesion: [] }]
@@ -199,7 +206,7 @@ paths:
               type: object
               required: [accion]
               properties:
-                accion: { type: string, enum: [asignar_dueno, suspender, reactivar] }
+                accion: { type: string, enum: [asignar_dueno, suspender, reactivar, activar_reservas, pasar_a_directorio] }
                 correo: { type: string, format: email, description: "Obligatorio al asignar dueño" }
                 motivo: { type: string, minLength: 3, maxLength: 300, description: "Obligatorio al suspender" }
       responses:
@@ -221,6 +228,7 @@ paths:
                       correo: { type: string, description: "Al asignar dueño" }
                       ahoraEsDueno: { type: boolean, description: "true si la cuenta era de jugador" }
                       reservasFuturas: { type: integer, description: "Al suspender o reactivar" }
+                      reservas: { type: boolean, description: "Al activar las reservas o pasar al directorio" }
         "400": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
@@ -420,7 +428,7 @@ paths:
     get:
       tags: [Reservas]
       summary: Grilla de horarios de un local en un día
-      description: Pública, no dice quién reservó. El CDN la guarda 5 s.
+      description: Pública, no dice quién reservó. El CDN la guarda 5 s. Un local del directorio no tiene turnos (lista vacía).
       operationId: verDisponibilidad
       security: []
       parameters:
@@ -492,7 +500,9 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
         "409":
-          description: Horario ocupado, cerrado o cancha sin tarifa
+          description: |
+            Horario ocupado, cerrado o cancha sin tarifa. `LOCAL_SIN_RESERVAS` si el local está en el
+            directorio: la base lo impide con un disparador en `bookings` (spec 019).
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -1144,6 +1154,9 @@ components:
           type: array
           description: Servicios del local, en el orden de la lista
           items: { $ref: "#/components/schemas/CodigoServicio" }
+        reservas:
+          type: boolean
+          description: "false = local del directorio: se ve en el mapa, pero todavía no recibe reservas"
 
     FiltrosAsistente:
       type: object
@@ -1200,6 +1213,9 @@ components:
         techada: { type: boolean }
         precioDesde: { type: number, minimum: 1, maximum: 1000, example: 50 }
         telefono: { type: string }
+        directorio:
+          type: boolean
+          description: "Solo admin: publicar al instante en el directorio, sin reservas. Se ignoran teléfono y precio"
 
     RegistroCancha:
       type: object
@@ -1208,6 +1224,7 @@ components:
         id: { type: string, format: uuid }
         slug: { type: string }
         estado: { type: string, example: pending_review }
+        reservas: { type: boolean, description: "false si se publicó en el directorio" }
 
     Turno:
       type: object
@@ -1399,6 +1416,9 @@ components:
         reservasFuturas: { type: integer }
         duenoTelefono: { type: string, nullable: true, description: "Celular de la cuenta del dueño (para escribirle por WhatsApp)" }
         whatsapp: { type: string, nullable: true, description: "WhatsApp del local" }
+        reservas: { type: boolean, description: "false = en el directorio (no recibe reservas)" }
+        conPrecio: { type: boolean, description: "Tiene al menos una cancha con precio vigente" }
+        conYape: { type: boolean, description: "Tiene Yape o Plin para los adelantos" }
 
     UsuarioAdmin:
       type: object

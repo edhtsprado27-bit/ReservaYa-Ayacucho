@@ -74,6 +74,9 @@ export default function ConfigLocal({ config, locales, whatsappSoporte = null }:
   const router = useRouter();
   const { local, canchas } = config;
   const ayuda = enlaceWhatsApp(whatsappSoporte, MENSAJES_WHATSAPP.localSuspendido(local.nombre));
+  // Local del directorio (spec 019): se ve en el mapa, pero todavía no recibe reservas
+  const enDirectorio = locales.find((l) => l.id === local.id)?.reservas === false;
+  const activar = enlaceWhatsApp(whatsappSoporte, MENSAJES_WHATSAPP.activarDirectorio(local.nombre));
   return (
     <div className="config">
       <div className="agenda-barra">
@@ -87,7 +90,8 @@ export default function ConfigLocal({ config, locales, whatsappSoporte = null }:
             >
               {locales.map((l) => (
                 <option key={l.id} value={l.id}>
-                  {l.nombre} ({ESTADO_LOCAL_TEXTO[l.estado] ?? l.estado})
+                  {l.nombre} ({ESTADO_LOCAL_TEXTO[l.estado] ?? l.estado}
+                  {l.reservas ? "" : " · directorio"})
                 </option>
               ))}
             </select>
@@ -97,7 +101,7 @@ export default function ConfigLocal({ config, locales, whatsappSoporte = null }:
         )}
         <span className={`estado estado--local-${local.estado}`}>{ESTADO_LOCAL_TEXTO[local.estado] ?? local.estado}</span>
         <span className="config-enlaces">
-          {local.estado !== "pending_review" && <Link href={`/dueno/agenda?local=${local.id}`}>Agenda</Link>}
+          {local.estado !== "pending_review" && !enDirectorio && <Link href={`/dueno/agenda?local=${local.id}`}>Agenda</Link>}
           {local.estado === "approved" && <Link href={`/cancha/${local.slug}`}>Ver como jugador</Link>}
         </span>
       </div>
@@ -118,6 +122,20 @@ export default function ConfigLocal({ config, locales, whatsappSoporte = null }:
       )}
       {local.estado === "pending_review" && (
         <p className="aviso">Tu local está en revisión. Puedes dejar listos los precios y horarios antes de que se publique.</p>
+      )}
+      {enDirectorio && local.estado === "approved" && (
+        <p className="aviso">
+          Este local aparece en el mapa como directorio: todavía no recibe reservas. Corrige aquí sus datos, carga los
+          precios y deja tu Yape o Plin en el panel. Cuando esté listo,{" "}
+          {activar ? (
+            <a className="enlace-wsp" href={activar} target="_blank" rel="noopener noreferrer">
+              pide por WhatsApp que activemos las reservas
+            </a>
+          ) : (
+            "pide al administrador que active las reservas"
+          )}
+          .
+        </p>
       )}
 
       <FormReglas key={local.id} config={config} />

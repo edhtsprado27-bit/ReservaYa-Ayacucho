@@ -32,6 +32,7 @@ export type FilaCatalogo = {
   rating: number | string | null;
   total_resenas: number | null;
   servicios?: string[] | null; // desde 012
+  reservas?: boolean | null; // desde 014 (antes, todas recibían reservas)
 };
 
 /** Fila de la base de datos -> entidad del dominio */
@@ -53,10 +54,12 @@ export function filaACancha(f: FilaCatalogo): CanchaBD {
     rating: f.rating == null ? undefined : Number(f.rating),
     totalResenas: f.total_resenas ?? undefined,
     servicios: ordenarServicios(f.servicios),
+    reservas: f.reservas !== false,
   };
 }
 
-function parametrosRpc(c: NuevaCancha) {
+// Lo que comparten el registro normal y el del directorio
+function parametrosLugar(c: NuevaCancha) {
   const deportes = (c.deportes ?? []).map((d) => deporteABD(d)).filter((d): d is string => d !== null);
   return {
     p_nombre: c.nombre,
@@ -67,9 +70,11 @@ function parametrosRpc(c: NuevaCancha) {
     p_referencia: c.referencia ?? null,
     p_deportes: deportes.length ? deportes : ["futbol"],
     p_techada: c.techada ?? false,
-    p_precio: c.precioDesde ?? null,
-    p_telefono: c.telefono ?? null,
   };
+}
+
+function parametrosRpc(c: NuevaCancha) {
+  return { ...parametrosLugar(c), p_precio: c.precioDesde ?? null, p_telefono: c.telefono ?? null };
 }
 
 export class SupabaseCatalogoRepositorio implements CatalogoRepositorio {
@@ -82,6 +87,12 @@ export class SupabaseCatalogoRepositorio implements CatalogoRepositorio {
   }
 
   async proponer(c: NuevaCancha): Promise<RegistroCancha> {
+    if (c.directorio) {
+      // Solo admin (lo verifica la base): publicado al instante, sin reservas (014_directorio.sql)
+      const { data, error } = await this.db.rpc("fn_registrar_directorio", parametrosLugar(c));
+      if (error) throw traducirErrorSupabase(error);
+      return data as RegistroCancha;
+    }
     const { data, error } = await this.db.rpc("fn_proponer_local", parametrosRpc(c));
     if (error) throw traducirErrorSupabase(error);
     return data as RegistroCancha;
@@ -107,17 +118,18 @@ export class SupabaseCatalogoRepositorio implements CatalogoRepositorio {
   async listarPublicadasDe(duenoId: string): Promise<CanchaPublicada[]> {
     const { data, error } = await this.db
       .from("venues")
-      .select("id, name, address, districts(name)")
+      .select("id, name, address, accepts_bookings, districts(name)")
       .eq("owner_id", duenoId)
       .eq("status", "approved")
       .order("name");
     if (error) throw traducirErrorSupabase(error);
-    type Fila = { id: string; name: string; address: string; districts: { name: string } | null };
+    type Fila = { id: string; name: string; address: string; accepts_bookings?: boolean; districts: { name: string } | null };
     return ((data ?? []) as unknown as Fila[]).map((v) => ({
       id: v.id,
       nombre: v.name,
       direccion: v.address,
       distrito: v.districts?.name ?? null,
+      reservas: v.accepts_bookings !== false,
     }));
   }
 

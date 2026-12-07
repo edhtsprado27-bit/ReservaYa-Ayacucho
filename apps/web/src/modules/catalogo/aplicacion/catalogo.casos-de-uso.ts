@@ -8,7 +8,7 @@ import { validarId, validarNuevaCancha } from "../dominio/validar-nueva-cancha";
 /** Canchas publicadas para el mapa (RF01, RF11) */
 export const verCatalogo = (repo: CatalogoRepositorio) => repo.leerPublicadas();
 
-/** Registrar una cancha: valida los datos y la deja en revisión (RF03) */
+/** Registrar una cancha: valida los datos y la deja en revisión (RF03); el admin puede publicarla en el directorio (RF16) */
 export function registrarCancha(repo: CatalogoRepositorio, datos: unknown) {
   return repo.proponer(validarNuevaCancha(datos));
 }

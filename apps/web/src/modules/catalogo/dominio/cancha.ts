@@ -23,6 +23,8 @@ export type CanchaBD = {
   totalResenas?: number;
   /** Códigos de los servicios del local (vestuarios, duchas...), ver ./servicios.ts */
   servicios: string[];
+  /** false = local del directorio: se ve en el mapa pero aún no recibe reservas (spec 019) */
+  reservas: boolean;
 };
 
 // Lo que se envía al registrar una cancha con "+ Agregar cancha"
@@ -37,6 +39,8 @@ export type NuevaCancha = {
   techada?: boolean;
   precioDesde?: number;
   telefono?: string;
+  /** Solo admin: publicar al instante en el directorio, sin reservas, teléfono ni precio (spec 019) */
+  directorio?: boolean;
 };
 
 // Distritos activos, con el mismo texto que usa la web

@@ -45,10 +45,21 @@ export const quitarCanchaDelLocal = (repo: LocalesRepositorio, canchaId: string)
 /** Locales publicados y suspendidos con su dueño (RF08, solo admin) */
 export const verLocalesAdmin = (repo: LocalesRepositorio) => repo.localesAdmin();
 
-/** Asignar el dueño real, suspender o reactivar un local (RF08, solo admin) */
+/**
+ * Asignar el dueño real, suspender o reactivar un local (RF08), y activar sus
+ * reservas o pasarlo al directorio (RF16). Solo admin: lo verifica la base.
+ */
 export function gestionarLocal(repo: LocalesRepositorio, localId: string, datos: unknown) {
   const local = id(localId);
   const p = validarPedidoAdmin(datos);
-  if (p.accion === "asignar_dueno") return repo.asignarDueno(local, p.correo);
-  return repo.cambiarEstado(local, p.accion, p.accion === "suspender" ? p.motivo : null);
+  switch (p.accion) {
+    case "asignar_dueno":
+      return repo.asignarDueno(local, p.correo);
+    case "activar_reservas":
+      return repo.cambiarReservas(local, true);
+    case "pasar_a_directorio":
+      return repo.cambiarReservas(local, false);
+    default:
+      return repo.cambiarEstado(local, p.accion, p.accion === "suspender" ? p.motivo : null);
+  }
 }

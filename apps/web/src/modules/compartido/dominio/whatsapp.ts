@@ -41,6 +41,12 @@ export const MENSAJES_WHATSAPP = {
   /** Dueño -> jugador, por un pago en revisión */
   pagoAlJugador: (jugador: string | null, local: string, codigo: string) =>
     `Hola${jugador ? ` ${jugador.split(" ")[0]}` : ""}, te escribimos de ${local} por el pago de tu reserva ${codigo}.`,
+  /** Dueño de un local del directorio -> soporte: quiere recibir reservas (spec 019) */
+  activarDirectorio: (local: string) =>
+    `Hola, soy el dueño de ${local} y lo vi en el directorio de ReservaYa Ayacucho. Quiero recibir reservas por la web.`,
+  /** Dueño de un local del directorio -> soporte: no quiere aparecer */
+  quitarDelDirectorio: (local: string) =>
+    `Hola, soy el dueño de ${local} y no quiero que aparezca en el directorio de ReservaYa Ayacucho. Por favor, quítenlo.`,
   /** Admin -> dueño de un local */
   adminAlDueno: (dueno: string | null, local: string) =>
     `Hola${dueno ? ` ${dueno.split(" ")[0]}` : ""}, te escribimos del equipo de ReservaYa Ayacucho por tu local ${local}.`,

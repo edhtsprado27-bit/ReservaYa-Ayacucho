@@ -43,7 +43,10 @@ async function Contenido() {
       </section>
       <section className="panel" aria-labelledby="t-locales">
         <h2 id="t-locales">Locales publicados ({locales.length})</h2>
-        <p className="meta">Asigna cada local a la cuenta de su dueño real, o suspende uno si hay un problema.</p>
+        <p className="meta">
+          Asigna cada local a la cuenta de su dueño real, activa las reservas de los que están en el directorio o suspende
+          uno si hay un problema.
+        </p>
         {errorLocales ? <p className="aviso aviso--error">{errorLocales}</p> : <LocalesAdmin locales={locales} />}
       </section>
       <section className="panel" aria-labelledby="t-usuarios">

@@ -30,6 +30,7 @@ export type Cancha = {
   precioDesde?: number; // soles por hora; lo define el dueño
   telefono?: string;
   servicios?: string[]; // vestuarios, duchas... (ver ./servicios.ts)
+  reservas?: boolean; // false = directorio: aún no recibe reservas (spec 019)
 };
 
 // Plaza de Armas de Huamanga: centro del mapa y punto de partida

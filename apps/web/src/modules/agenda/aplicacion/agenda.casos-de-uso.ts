@@ -16,10 +16,11 @@ import {
 
 /**
  * Locales con agenda: los publicados y también los suspendidos (no reciben
- * reservas nuevas, pero el dueño debe atender o cancelar las que ya tenía)
+ * reservas nuevas, pero el dueño debe atender o cancelar las que ya tenía).
+ * Los del directorio no: todavía no reciben reservas (spec 019).
  */
 export async function verLocalesConAgenda(repo: AgendaRepositorio) {
-  return (await repo.misLocales()).filter((l) => l.estado === "approved" || l.estado === "suspended");
+  return (await repo.misLocales()).filter((l) => (l.estado === "approved" || l.estado === "suspended") && l.reservas !== false);
 }
 
 /** Agenda de un día (RF: el dueño ve sus reservas) */

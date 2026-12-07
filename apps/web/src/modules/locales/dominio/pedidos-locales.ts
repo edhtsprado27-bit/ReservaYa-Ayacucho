@@ -34,7 +34,9 @@ export type PedidoNuevaCancha = { nombre: string; deporte: CodigoDeporte; precio
 export type PedidoAdmin =
   | { accion: "asignar_dueno"; correo: string }
   | { accion: "suspender"; motivo: string }
-  | { accion: "reactivar" };
+  | { accion: "reactivar" }
+  | { accion: "activar_reservas" }
+  | { accion: "pasar_a_directorio" };
 
 type Obj = Record<string, unknown>;
 const comoObjeto = (x: unknown): Obj => (x && typeof x === "object" && !Array.isArray(x) ? (x as Obj) : {});
@@ -127,6 +129,9 @@ export function validarPedidoAdmin(x: unknown): PedidoAdmin {
       return { accion: "suspender", motivo: texto(o.motivo, 300) };
     case "reactivar":
       return { accion: "reactivar" };
+    case "activar_reservas":
+    case "pasar_a_directorio":
+      return { accion: o.accion };
     default:
       throw datosLocalInvalidos();
   }

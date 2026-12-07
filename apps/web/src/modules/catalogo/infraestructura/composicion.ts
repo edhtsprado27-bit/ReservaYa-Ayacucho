@@ -26,15 +26,18 @@ export function catalogoConSesion(db: SupabaseClient): CatalogoRepositorio {
   return new CatalogoConSesion(new SupabaseCatalogoRepositorio(db));
 }
 
-// Igual que el repositorio de Supabase, pero al aprobar una cancha también
-// borra la caché del catálogo público para que aparezca en el mapa al instante.
+// Igual que el repositorio de Supabase, pero al aprobar una cancha (o publicarla
+// en el directorio) también borra la caché del catálogo público para que
+// aparezca en el mapa al instante.
 class CatalogoConSesion implements CatalogoRepositorio {
   constructor(private readonly repo: SupabaseCatalogoRepositorio) {}
   leerPublicadas() {
     return this.repo.leerPublicadas();
   }
-  proponer(c: NuevaCancha) {
-    return this.repo.proponer(c);
+  async proponer(c: NuevaCancha) {
+    const r = await this.repo.proponer(c);
+    if (r.estado === "approved") publico?.invalidar(); // directorio: publicado al instante
+    return r;
   }
   reemplazar(id: string, c: NuevaCancha) {
     return this.repo.reemplazar(id, c);

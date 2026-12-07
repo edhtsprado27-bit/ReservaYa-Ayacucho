@@ -71,4 +71,7 @@ export const aLocalAdmin = (f: Json): LocalAdmin => ({
   reservasFuturas: Number(f.reservas_futuras ?? 0),
   duenoTelefono: txt(f.dueno_telefono),
   whatsapp: txt(f.whatsapp),
+  reservas: f.reservas !== false, // antes de 014 todos recibían reservas
+  conPrecio: Boolean(f.con_precio),
+  conYape: Boolean(f.con_yape),
 });

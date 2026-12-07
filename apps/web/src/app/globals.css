@@ -308,6 +308,8 @@ a.boton { display: inline-flex; align-items: center; justify-content: center; te
 .agenda-local-nombre { margin: 0; align-self: center; font-family: var(--fuente-titulo), sans-serif; font-size: 24px; font-weight: 800; }
 .agenda-local { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 14px; min-width: 200px; }
 .agenda-local .campo { flex: none; }
+/* En los formularios en columna el campo no debe crecer hacia abajo (flex-basis de .campo) */
+.formulario .campo, .revision-rechazo .campo, .formulario-cuenta .campo { flex: none; }
 .agenda-dias { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .agenda-dias .boton[aria-pressed="true"] { background: var(--noche); border-color: var(--noche); color: #fff; }
 .agenda-dias input[type="date"] { flex: none; width: auto; min-height: 44px; }
@@ -449,3 +451,19 @@ a.boton { display: inline-flex; align-items: center; justify-content: center; te
 @media (max-width: 640px) { .chat-mensajes { max-height: 58vh; padding: 8px; } .chat-sugerencias { flex-wrap: nowrap; overflow-x: auto; } .chat-sugerencias > * { flex: none; } }
 .uso-ia { margin: 0 0 6px; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 .uso-ia strong { font-size: 18px; }
+/* Directorio de canchas (spec 019): locales que se ven en el mapa pero aún no reciben reservas */
+.ry-pin--directorio::before { background: #7b8780; }
+.ry-pin--directorio span { background: #fff; }
+.ry-pin--directorio.ry-pin--activo::before { background: var(--lima); }
+.ry-pin--directorio.ry-pin--activo span { background: #7b8780; }
+.etiqueta--directorio { background: #e9ecea; color: #3f4a44; }
+.popup-directorio { font-size: 12px; font-weight: 700; color: #3f4a44; }
+.directorio-panel { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 12px; padding: 16px; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--superficie); }
+.directorio-panel h2 { margin: 0; font-size: 18px; }
+.directorio-panel p { margin: 0; }
+.directorio-dueno { border-style: dashed; background: var(--franja); }
+.directorio-dueno a.boton--wsp { color: #fff; text-decoration: none; }
+.form-directorio { padding: 10px 12px; border-radius: 12px; background: var(--franja); border: 1px solid var(--linea); }
+.form-directorio .check { flex-direction: row; align-items: center; gap: 8px; font-weight: 700; }
+.local-admin-insignias { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; }
+.local-admin-insignias .etiqueta { margin-top: 0; align-self: center; }

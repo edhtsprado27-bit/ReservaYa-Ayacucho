@@ -4,7 +4,8 @@
 import type { ConfigLocal, EstadoLocal, LocalAdmin } from "./configuracion";
 import type { PedidoAjustes, PedidoCancha, PedidoNuevaCancha } from "./pedidos-locales";
 
-export type LocalPropio = { id: string; nombre: string; estado: EstadoLocal };
+/** reservas = false: local del directorio (el dueño lo configura, pero aún no recibe reservas) */
+export type LocalPropio = { id: string; nombre: string; estado: EstadoLocal; reservas: boolean };
 
 /** Todo cambio devuelve el slug del local: con él se refresca su página pública */
 export type Cambio = { id: string; slug: string };
@@ -12,9 +13,10 @@ export type CambioCancha = Cambio & { fueraDeHorario: number };
 export type ServiciosGuardados = Cambio & { servicios: string[] };
 export type DuenoAsignado = Cambio & { estado: EstadoLocal; dueno: string; correo: string; ahoraEsDueno: boolean };
 export type EstadoCambiado = Cambio & { estado: EstadoLocal; reservasFuturas: number };
+export type ReservasCambiadas = Cambio & { reservas: boolean };
 
 export interface LocalesRepositorio {
-  /** Locales que administra quien tiene la sesión (dueño: los suyos; admin: publicados y suspendidos) */
+  /** Locales que administra quien tiene la sesión (dueño: los suyos; admin: publicados y suspendidos, sin los del directorio) */
   misLocales(): Promise<LocalPropio[]>;
   /** Reglas de reserva, canchas, horario y precios de un local */
   config(localId: string): Promise<ConfigLocal>;
@@ -28,4 +30,6 @@ export interface LocalesRepositorio {
   localesAdmin(): Promise<LocalAdmin[]>;
   asignarDueno(localId: string, correo: string): Promise<DuenoAsignado>;
   cambiarEstado(localId: string, accion: "suspender" | "reactivar", motivo: string | null): Promise<EstadoCambiado>;
+  /** Activa las reservas de un local del directorio, o lo pasa al directorio (spec 019) */
+  cambiarReservas(localId: string, activar: boolean): Promise<ReservasCambiadas>;
 }

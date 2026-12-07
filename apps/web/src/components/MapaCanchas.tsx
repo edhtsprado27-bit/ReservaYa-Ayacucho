@@ -16,11 +16,12 @@ import {
   type Cancha,
 } from "@/modules/catalogo/dominio/ubicacion";
 
-// Pin de ReservaYa (dibujado con HTML: evita las imágenes por defecto de Leaflet)
-const pin = (activo: boolean, ejemplo: boolean, revision: boolean) =>
+// Pin de ReservaYa (dibujado con HTML: evita las imágenes por defecto de Leaflet).
+// Gris liso = directorio (aún no recibe reservas); gris con borde punteado = en revisión.
+const pin = (activo: boolean, ejemplo: boolean, revision: boolean, directorio: boolean) =>
   L.divIcon({
     className: "",
-    html: `<div class="ry-pin${activo ? " ry-pin--activo" : ""}${ejemplo ? " ry-pin--ejemplo" : ""}${revision ? " ry-pin--revision" : ""}"><span></span></div>`,
+    html: `<div class="ry-pin${activo ? " ry-pin--activo" : ""}${ejemplo ? " ry-pin--ejemplo" : ""}${revision ? " ry-pin--revision" : ""}${directorio ? " ry-pin--directorio" : ""}"><span></span></div>`,
     iconSize: [30, 40],
     iconAnchor: [15, 40],
     popupAnchor: [0, -36],
@@ -117,13 +118,14 @@ function Mapa({ canchas, seleccionada, onSeleccionar, miUbicacion, modoAgregar, 
         <Marker
           key={c.id}
           position={[c.lat, c.lng]}
-          icon={pin(c.id === seleccionada, c.id.startsWith("ejemplo"), enRevision.includes(c.id))}
+          icon={pin(c.id === seleccionada, c.id.startsWith("ejemplo"), enRevision.includes(c.id), c.reservas === false)}
           eventHandlers={{ click: () => onSeleccionar(c.id) }}
         >
           <Popup>
             <div className="popup">
               <strong>{c.nombre}</strong>
               {enRevision.includes(c.id) ? <span className="popup-revision">En revisión: aún no la ven los demás</span> : null}
+              {c.reservas === false ? <span className="popup-directorio">Directorio: aún no recibe reservas por la web</span> : null}
               <span>
                 {c.distrito}
                 {c.km !== undefined ? ` · ${c.km.toFixed(1)} km` : ""}
@@ -134,7 +136,7 @@ function Mapa({ canchas, seleccionada, onSeleccionar, miUbicacion, modoAgregar, 
               <div className="popup-botones">
                 {c.slug && !enRevision.includes(c.id) && (
                   <Link className="popup-reservar" href={`/cancha/${c.slug}`}>
-                    Reservar
+                    {c.reservas === false ? "Ver ficha" : "Reservar"}
                   </Link>
                 )}
                 <a href={enlaceGoogleMaps(c)} target="_blank" rel="noopener noreferrer">

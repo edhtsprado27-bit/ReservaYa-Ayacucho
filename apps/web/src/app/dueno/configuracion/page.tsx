@@ -1,6 +1,7 @@
 // Configuración del local: /dueno/configuracion?local=<id>
 // Reglas de reserva, contacto, canchas, horario por día y precios.
-// Solo dueños (sus locales) y admin (todos). Los datos los arma la base (fn_config_local).
+// Solo dueños (sus locales) y admin (todos, también los del directorio, que no salen
+// en su lista pero se abren con ?local). Los datos los arma la base (fn_config_local).
 
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,6 +10,7 @@ import { Suspense } from "react";
 import Cabecera from "@/components/Cabecera";
 import ConfigLocal from "@/components/dueno/ConfigLocal";
 import { crearClienteServidor } from "@/modules/compartido/infraestructura/supabase/cliente-servidor";
+import { esUUID } from "@/modules/compartido/dominio/validaciones";
 import { aErrorAplicacion } from "@/modules/compartido/infraestructura/supabase/traducir-error";
 import { obtenerPerfil } from "@/modules/cuentas/infraestructura/perfil";
 import { verConfiguracion, verMisLocales } from "@/modules/locales/aplicacion/locales.casos-de-uso";
@@ -32,8 +34,19 @@ async function Contenido({ searchParams }: PageProps<"/dueno/configuracion">) {
   let error: string | null = null;
   try {
     locales = await verMisLocales(repo);
-    const localId = locales.find((l) => l.id === texto(sp.local))?.id ?? locales[0]?.id;
-    if (localId) config = await verConfiguracion(repo, localId);
+    const pedido = texto(sp.local);
+    const localId = locales.find((l) => l.id === pedido)?.id;
+    if (localId) {
+      config = await verConfiguracion(repo, localId);
+    } else if (perfil.rol === "admin" && pedido && esUUID(pedido)) {
+      // Local que no está en la lista del admin: si está publicado o suspendido, es del
+      // directorio (la lista del admin solo trae los que reciben reservas)
+      config = await verConfiguracion(repo, pedido);
+      const { id, nombre, estado } = config.local;
+      locales = [...locales, { id, nombre, estado, reservas: estado !== "approved" && estado !== "suspended" }];
+    } else if (locales[0]) {
+      config = await verConfiguracion(repo, locales[0].id);
+    }
   } catch (e) {
     error = aErrorAplicacion(e).message;
   }

@@ -1,10 +1,13 @@
 // Página de un local: datos, servicios, cómo llegar, WhatsApp y la grilla para reservar.
 // /cancha/<slug>?fecha=AAAA-MM-DD&cancha=<id>&desde=HH:MM&hasta=HH:MM (lo último es opcional)
+// Si el local está en el directorio (aún no recibe reservas), muestra cómo llegar y la
+// invitación al dueño, sin grilla (spec 019).
 
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import Cabecera from "@/components/Cabecera";
+import FichaDirectorio from "@/components/reservas/FichaDirectorio";
 import ReservaCancha from "@/components/reservas/ReservaCancha";
 import { distritoAWeb } from "@/modules/catalogo/dominio/cancha";
 import { nombreServicio } from "@/modules/catalogo/dominio/servicios";
@@ -16,6 +19,7 @@ import { verLocal } from "@/modules/reservas/aplicacion/reservas.casos-de-uso";
 import type { LocalPublico } from "@/modules/reservas/dominio/reserva";
 import { fechaLima } from "@/modules/reservas/dominio/tiempo";
 import { reservasPublicas } from "@/modules/reservas/infraestructura/composicion";
+import { ajustesPublicos } from "@/modules/soporte/infraestructura/composicion";
 
 export const metadata: Metadata = { title: "Reservar cancha · ReservaYa Ayacucho" };
 
@@ -38,6 +42,22 @@ async function Ficha({ params, searchParams }: PageProps<"/cancha/[slug]">) {
           Puede que todavía esté en revisión o que ya no esté publicada. <Link href="/">Volver al mapa</Link>
         </p>
       </div>
+    );
+  }
+
+  if (!local.reservas) {
+    const { whatsappSoporte } = await ajustesPublicos();
+    return (
+      <>
+        <div className="titulo">
+          <h1>{local.nombre}</h1>
+          <p>
+            {distritoAWeb(local.distrito)} · {local.direccion}
+            {local.referencia ? ` (${local.referencia})` : ""}
+          </p>
+        </div>
+        <FichaDirectorio local={local} whatsappSoporte={whatsappSoporte} />
+      </>
     );
   }
 

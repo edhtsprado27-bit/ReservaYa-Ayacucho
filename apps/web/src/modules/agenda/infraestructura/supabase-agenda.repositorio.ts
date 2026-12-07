@@ -24,6 +24,7 @@ export class SupabaseAgendaRepositorio implements AgendaRepositorio {
       id: String(f.id),
       nombre: String(f.nombre),
       estado: String(f.estado),
+      reservas: f.reservas !== false,
     }));
   }
 

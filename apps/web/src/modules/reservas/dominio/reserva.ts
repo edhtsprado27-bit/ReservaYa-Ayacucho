@@ -30,6 +30,8 @@ export type LocalPublico = {
   horasCancelacion: number;
   /** Servicios del local (códigos de catalogo/dominio/servicios.ts) */
   servicios: string[];
+  /** false = local del directorio: la ficha muestra cómo llegar, sin grilla (spec 019) */
+  reservas: boolean;
   canchas: CanchaLocal[];
 };
 
