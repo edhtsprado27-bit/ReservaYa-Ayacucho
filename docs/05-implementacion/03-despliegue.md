@@ -121,7 +121,7 @@ Supabase gratis no guarda copias de seguridad. El workflow `.github/workflows/re
 
 | Paso del workflow | Qué hace |
 |---|---|
-| 1 | Revisa que existan los secretos y que la cadena sea la del Session pooler |
+| 1 | Revisa que existan los secretos, la forma de la cadena (Session pooler, puerto 5432, usuario `postgres.<id>`, sin `[YOUR-PASSWORD]` ni corchetes) y **prueba el usuario y la contraseña con `psql`**. Si algo falla, dice qué corregir, sin mostrar la contraseña (`.github/scripts/revisar_conexion_bd.py`) |
 | 2 | `supabase db dump`: `roles.sql`, `schema.sql` y `data.sql` (incluye `auth.users`) |
 | 3 | Escribe en el resumen de la ejecución cuántas filas tiene cada tabla (sin datos) |
 | 4 | Restaura el respaldo en una base vacía; si falla, la ejecución sale en rojo y GitHub avisa por correo |
@@ -132,8 +132,18 @@ Supabase gratis no guarda copias de seguridad. El workflow `.github/workflows/re
 
 | Secreto | Valor |
 |---|---|
-| `SUPABASE_DB_URL` | Supabase → **Connect** → **Session pooler** → URI, con la contraseña de la base en lugar de `[YOUR-PASSWORD]` (`postgresql://postgres.<ref>:…@aws-…-sa-east-1.pooler.supabase.com:5432/postgres`). La conexión directa no sirve: es IPv6 y GitHub solo usa IPv4 |
+| `SUPABASE_DB_URL` | Supabase → **Connect** → **Session pooler** → URI, con la contraseña de la **base de datos** en lugar de `[YOUR-PASSWORD]` (sin los corchetes): `postgresql://postgres.<id del proyecto>:<contraseña>@aws-…-<región>.pooler.supabase.com:5432/postgres`. La contraseña debe tener **solo letras y números**: los símbolos se tienen que codificar en la cadena y la CLI de Supabase falla con ellos. La conexión directa no sirve: es IPv6 y GitHub solo usa IPv4 |
 | `BACKUP_PASSPHRASE` | Frase de 16 caracteres o más. **Se guarda también fuera de GitHub**: GitHub no deja volver a leer un secreto, y sin la frase el respaldo no se puede abrir |
+
+**Si el respaldo sale en rojo**, el paso «Probar la conexión con la base» dice la causa:
+
+| Mensaje | Qué hacer |
+|---|---|
+| «Supabase rechazó la contraseña» | Supabase → Project Settings → Database → **Reset database password**, solo letras y números; actualizar `SUPABASE_DB_URL` con la nueva y esperar unos minutos antes de volver a ejecutar. Cambiar esa contraseña no afecta a la web: la web usa las claves de la API, no la contraseña de la base |
+| «todavía dice [YOUR-PASSWORD]» o «entre corchetes» | Poner la contraseña sola, sin `[` `]` |
+| «El usuario debe ser postgres.<id del proyecto>» o «no encontró el proyecto» | Copiar de nuevo la cadena completa del Session pooler y cambiar solo la contraseña |
+| «El puerto es 6543» | Usar el Session pooler (5432), no el Transaction pooler |
+| «bloqueó un rato las conexiones» | Esperar 30 minutos: Supabase frena los intentos fallidos seguidos |
 
 **Restaurar** (en Git Bash, que ya trae `gpg`; para el último paso hace falta `psql`):
 

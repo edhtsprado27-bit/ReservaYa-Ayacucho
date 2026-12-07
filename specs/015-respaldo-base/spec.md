@@ -42,7 +42,8 @@ Se sigue el workflow de respaldo de la documentación de Supabase («Automated b
 | 4 | Restaurar en una base vacía con `psql --single-transaction` | Restaurado sin errores; 3 reservas | ✔ (sandbox) |
 | 5 | Archivos sin cifrar después del paso de cifrado | No queda ninguno | ✔ (sandbox) |
 | 6 | Falta un secreto o la cadena no es del pooler | La ejecución falla con un mensaje que dice qué falta | ✔ (revisado) |
-| 7 | Primera ejecución manual en GitHub con la base real | Verde, resumen con filas y artifact `reservaya-respaldo-AAAA-MM-DD.tar.gz.gpg` | Falló: «password authentication failed». Workflow desactivado; se retoma antes de la prueba piloto |
+| 7 | Primera ejecución manual en GitHub con la base real | Verde, resumen con filas y artifact `reservaya-respaldo-AAAA-MM-DD.tar.gz.gpg` | Falló el 26/11, 29/11 y 06/12: «password authentication failed for user postgres» en `aws-0-us-east-1.pooler.supabase.com`. El usuario y el proyecto sí existen (si no, el pooler responde «Tenant or user not found»): la contraseña de `SUPABASE_DB_URL` no es la de la base o lleva símbolos. Pendiente de repetir con la contraseña nueva |
+| 8 | La cadena tiene `[YOUR-PASSWORD]`, corchetes, el puerto 6543, el usuario `postgres` sin el id, o la contraseña está mal | Falla en «Probar la conexión con la base» con un mensaje que dice qué corregir, sin mostrar la contraseña | ✔ (sandbox, 07/12: 12 cadenas de ejemplo y `psql` contra un PostgreSQL con SSL y contraseña correcta e incorrecta) |
 
 ## 5. Tareas
 
@@ -52,5 +53,6 @@ Se sigue el workflow de respaldo de la documentación de Supabase («Automated b
 
 ### Pendiente antes de la prueba piloto
 
-- Corregir la contraseña en `SUPABASE_DB_URL` (la primera ejecución falló con «password authentication failed»), reactivar el workflow y repetir la primera ejecución (usuario)
+- [x] Paso «Probar la conexión con la base» con mensajes claros (`.github/scripts/revisar_conexion_bd.py`, 07/12)
+- Restablecer la contraseña de la base solo con letras y números, actualizar `SUPABASE_DB_URL`, reactivar el workflow si está desactivado y repetir la primera ejecución (usuario)
 - Prueba de descifrado (usuario)

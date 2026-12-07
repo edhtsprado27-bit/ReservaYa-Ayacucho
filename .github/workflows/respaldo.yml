@@ -6,7 +6,9 @@
 # el repositorio, porque tienen datos personales (ADR-017, spec 015).
 #
 # Secretos necesarios (Settings → Secrets and variables → Actions):
-#   SUPABASE_DB_URL   cadena del "Session pooler" de Supabase (IPv4)
+#   SUPABASE_DB_URL   cadena del "Session pooler" de Supabase (IPv4), con el usuario
+#                     postgres.<id del proyecto> y la contraseña de la base de datos
+#                     (solo letras y números: la CLI falla con símbolos codificados)
 #   BACKUP_PASSPHRASE frase para cifrar (mínimo 16 caracteres); sin ella no se
 #                     puede abrir el respaldo, así que se guarda fuera de GitHub
 name: Respaldo de la base de datos
@@ -33,6 +35,11 @@ jobs:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
     steps:
+      - name: Descargar el revisor de la conexión
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
       - name: Revisar los secretos
         run: |
           if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
@@ -43,10 +50,13 @@ jobs:
             echo "::error::BACKUP_PASSPHRASE debe tener al menos 16 caracteres."
             exit 1
           fi
-          case "$SUPABASE_DB_URL" in
-            *pooler.supabase.com*) ;;
-            *) echo "::error::SUPABASE_DB_URL debe ser la cadena del Session pooler (…pooler.supabase.com:5432…): GitHub no llega a la conexión directa (IPv6)."; exit 1 ;;
-          esac
+
+      # Revisa la forma de SUPABASE_DB_URL y prueba el usuario y la contraseña con psql
+      # antes de usar la CLI. Si algo falla, dice qué corregir (nunca muestra la contraseña).
+      - name: Probar la conexión con la base
+        run: |
+          command -v psql >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client)
+          python3 .github/scripts/revisar_conexion_bd.py
 
       - name: Instalar la CLI de Supabase
         uses: supabase/setup-cli@v1
