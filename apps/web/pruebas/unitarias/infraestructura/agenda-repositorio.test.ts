@@ -58,7 +58,7 @@ describe("SupabaseAgendaRepositorio", () => {
     });
     const repo = agendaConSesion(db);
 
-    expect(await repo.misLocales()).toEqual([{ id: ID_LOCAL, nombre: "La Bombonera", estado: "approved" }]);
+    expect(await repo.misLocales()).toEqual([{ id: ID_LOCAL, nombre: "La Bombonera", estado: "approved", reservas: true }]);
     expect((await repo.agenda(ID_LOCAL, "2026-12-01")).reservas).toHaveLength(1);
     expect(rpc).toHaveBeenCalledWith("fn_agenda_local", { p_local: ID_LOCAL, p_fecha: "2026-12-01" });
 

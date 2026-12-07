@@ -58,6 +58,7 @@ describe("mapeo de la configuración", () => {
     expect(aLocalAdmin({ id: ID_LOCAL, nombre: "L", slug: "l", distrito: "D", estado: "approved", sin_dueno: true, canchas: 2, reservas_futuras: "3" })).toEqual({
       id: ID_LOCAL, nombre: "L", slug: "l", distrito: "D", estado: "approved", motivo: null, sinDueno: true,
       duenoNombre: null, duenoCorreo: null, canchas: 2, reservasFuturas: 3, duenoTelefono: null, whatsapp: null,
+      reservas: true, conPrecio: false, conYape: false,
     });
     expect(aLocalAdmin({ id: ID_LOCAL, dueno_telefono: "+51966123456", whatsapp: "966000111" })).toEqual(
       expect.objectContaining({ duenoTelefono: "+51966123456", whatsapp: "966000111" }),
@@ -85,7 +86,7 @@ describe("SupabaseLocalesRepositorio", () => {
     expect(await repo.guardarServicios(ID_LOCAL, ["vestuarios", "duchas"])).toEqual({ id: ID_LOCAL, slug: "la-bombonera", servicios: ["vestuarios", "duchas"] });
     expect(rpc).toHaveBeenCalledWith("fn_guardar_servicios", { p_local: ID_LOCAL, p_servicios: ["vestuarios", "duchas"] });
 
-    expect(await repo.misLocales()).toEqual([{ id: ID_LOCAL, nombre: "La Bombonera", estado: "approved" }]);
+    expect(await repo.misLocales()).toEqual([{ id: ID_LOCAL, nombre: "La Bombonera", estado: "approved", reservas: true }]);
     expect((await repo.config(ID_LOCAL)).canchas).toHaveLength(1);
     expect(rpc).toHaveBeenCalledWith("fn_config_local", { p_local: ID_LOCAL });
 

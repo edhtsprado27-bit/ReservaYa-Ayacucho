@@ -83,7 +83,7 @@ describe("SupabaseCatalogoRepositorio", () => {
     expect(falso.from).toHaveBeenCalledWith("venues");
     expect(falso.consulta.eq).toHaveBeenCalledWith("owner_id", "dueno-1");
     expect(falso.consulta.eq).toHaveBeenCalledWith("status", "approved");
-    expect(lista).toEqual([{ id: ID_LOCAL, nombre: "Cancha Demo", direccion: "Jr. Demo", distrito: "Carmen Alto" }]);
+    expect(lista).toEqual([{ id: ID_LOCAL, nombre: "Cancha Demo", direccion: "Jr. Demo", distrito: "Carmen Alto", reservas: true }]);
   });
 });
 

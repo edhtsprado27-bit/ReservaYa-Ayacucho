@@ -12,6 +12,7 @@ export const cancha = (x: Partial<CanchaBD> & Pick<CanchaBD, "slug" | "nombre">)
   techada: false,
   precioDesde: 50,
   servicios: [],
+  reservas: true,
   ...x,
 });
 
@@ -35,6 +36,7 @@ export const local = (slug: string, canchas: Partial<LocalPublico["canchas"][num
   minutosApartado: 15,
   horasCancelacion: 6,
   servicios: [],
+  reservas: true,
   canchas: canchas.map((c, i) => ({
     id: `${slug}-c${i + 1}`,
     nombre: `Cancha ${i + 1}`,

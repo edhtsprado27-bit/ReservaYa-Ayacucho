@@ -122,6 +122,12 @@ jobs:
       - name: Crear la base de pruebas (esquema + migraciones + datos)
         run: npm run e2e:base
 
+      # Reglas que viven en la base (spec 019): todo va en una transacción que se deshace
+      - name: Probar las reglas del directorio en PostgreSQL
+        run: |
+          command -v psql >/dev/null || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+          psql "$E2E_DATABASE_URL" -v ON_ERROR_STOP=1 -q -At -f ../../database/pruebas/014_directorio.sql
+
       - name: Compilar la web para las pruebas
         run: npm run build
 

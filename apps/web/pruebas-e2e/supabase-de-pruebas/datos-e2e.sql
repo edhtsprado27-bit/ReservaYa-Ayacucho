@@ -3,6 +3,8 @@
 --                         Cancha 1 fútbol S/ 60 y S/ 80 desde 18:00 · Cancha 2 vóley S/ 40
 --   La Canchita del Barrio publicado · sin dueño (de la plataforma) · para "Asignar dueño"
 --   Grass Pendiente       en revisión · dueño Rosa · para "Aprobar"
+--   Grass del Directorio  en el directorio (no recibe reservas) · sin dueño · ya tiene precio
+--                         y Yape, como si el dueño los hubiera cargado: para "Activar reservas"
 -- Todas atienden de 06:00 a 23:00 todos los días.
 
 INSERT INTO venues (id, owner_id, district_id, name, slug, address, address_reference, lat, lng, status,
@@ -22,11 +24,19 @@ SELECT 'e2e00000-0000-4000-8000-000000000003', u.id, d.id, 'Grass Pendiente', 'g
        'Jr. Libertad 410', -13.164000, -74.232000, 'pending_review'
 FROM users u, districts d WHERE u.email = 'dueno@e2e.pe' AND d.name = 'Carmen Alto';
 
+INSERT INTO venues (id, owner_id, district_id, name, slug, address, lat, lng, status, accepts_bookings,
+                    yape_phone, payment_holder_name)
+SELECT 'e2e00000-0000-4000-8000-000000000004', '00000000-0000-0000-0000-00000000a001', d.id,
+       'Grass del Directorio', 'grass-del-directorio', 'Por confirmar', -13.150000, -74.212000, 'approved', false,
+       '955111222', 'Dueño del Directorio'
+FROM districts d WHERE d.name = 'Jesús Nazareno';
+
 INSERT INTO courts (id, venue_id, name, sport, surface, sort_order) VALUES
   ('e2e00000-0000-4000-8000-0000000000c1', 'e2e00000-0000-4000-8000-000000000001', 'Cancha 1', 'futbol', 'grass_sintetico', 1),
   ('e2e00000-0000-4000-8000-0000000000c2', 'e2e00000-0000-4000-8000-000000000001', 'Cancha 2', 'voley', 'losa', 2),
   ('e2e00000-0000-4000-8000-0000000000c3', 'e2e00000-0000-4000-8000-000000000002', 'Cancha única', 'futsal', 'losa', 1),
-  ('e2e00000-0000-4000-8000-0000000000c4', 'e2e00000-0000-4000-8000-000000000003', 'Cancha de fútbol', 'futbol', 'grass_sintetico', 1);
+  ('e2e00000-0000-4000-8000-0000000000c4', 'e2e00000-0000-4000-8000-000000000003', 'Cancha de fútbol', 'futbol', 'grass_sintetico', 1),
+  ('e2e00000-0000-4000-8000-0000000000c5', 'e2e00000-0000-4000-8000-000000000004', 'Cancha de fútbol', 'futbol', 'grass_sintetico', 1);
 
 INSERT INTO court_operating_hours (court_id, day_of_week, open_time, close_time)
 SELECT c.id, g, time '06:00', time '23:00'
@@ -38,4 +48,5 @@ INSERT INTO pricing_rules (court_id, name, is_peak, start_time, end_time, price_
   ('e2e00000-0000-4000-8000-0000000000c1', 'Hora punta', true, time '18:00', time '24:00', 80, 10),
   ('e2e00000-0000-4000-8000-0000000000c2', 'Normal', false, time '00:00', time '24:00', 40, 0),
   ('e2e00000-0000-4000-8000-0000000000c3', 'Normal', false, time '00:00', time '24:00', 45, 0),
-  ('e2e00000-0000-4000-8000-0000000000c4', 'Normal', false, time '00:00', time '24:00', 50, 0);
+  ('e2e00000-0000-4000-8000-0000000000c4', 'Normal', false, time '00:00', time '24:00', 50, 0),
+  ('e2e00000-0000-4000-8000-0000000000c5', 'Normal', false, time '00:00', time '24:00', 55, 0);
