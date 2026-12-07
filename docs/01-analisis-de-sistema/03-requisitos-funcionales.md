@@ -19,6 +19,7 @@
 | RF13 | El sistema debe guardar las coordenadas del local a partir del punto que el dueño marca en el mapa. |
 | RF14 | El sistema debe liberar automáticamente el horario de las reservas sin comprobante cuando vence el apartado (15 minutos por defecto, configurable por local). |
 | RF15 | El sistema debe permitir escribir por WhatsApp con el mensaje ya escrito: el jugador al local (desde la ficha y desde su reserva, con el código), cualquier persona a la ayuda de la plataforma (botón «Ayuda», número que configura el administrador), el dueño al jugador y el administrador al dueño o a cualquier cuenta. Se usan enlaces `wa.me`, sin la API de pago de WhatsApp (ADR-014). |
+| RF16 | El sistema debe permitir al administrador publicar locales en un **directorio**: aparecen en el mapa (pin gris y etiqueta «Directorio · aún sin reservas») con su ubicación y «Cómo llegar», pero **no reciben reservas**, y la base lo impide. El administrador activa sus reservas cuando el dueño acepta y el local tiene una cancha con precio y su Yape o Plin (spec 019, ADR-018). |
 
 ---
 
@@ -38,3 +39,4 @@
 | HU10 Confirmación y recordatorio | RF10 |
 | HU11 Escribir por WhatsApp | RF15 |
 | HU12 Gestionar cuentas y ayuda | RF08, RF15 |
+| HU13 Directorio de canchas | RF16, RF11, RF12, RF15 |

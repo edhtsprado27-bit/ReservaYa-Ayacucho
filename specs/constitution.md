@@ -1,8 +1,8 @@
 # Constitución del proyecto · ReservaYa Ayacucho
 
-> **Versión:** 1.0 · **Fecha:** 05/12/2026 · **Metodología:** Spec-Driven Development (SDD)
+> **Versión:** 1.1 · **Fecha:** 07/12/2026 (1.0: 05/12/2026) · **Metodología:** Spec-Driven Development (SDD)
 
-Estas son las reglas que **ninguna funcionalidad puede romper**. Cada spec de esta carpeta (003 a 018) se escribe respetándolas, y su plan técnico y sus criterios de aceptación tienen que cumplirlas. Si una funcionalidad nueva necesita cambiar una regla, primero se cambia esta constitución con un ADR que lo justifique. Después se escribe la spec y, al final, el código.
+Estas son las reglas que **ninguna funcionalidad puede romper**. Cada spec de esta carpeta (003 a 019) se escribe respetándolas, y su plan técnico y sus criterios de aceptación tienen que cumplirlas. Si una funcionalidad nueva necesita cambiar una regla, primero se cambia esta constitución con un ADR que lo justifique. Después se escribe la spec y, al final, el código.
 
 ## Cómo se trabaja con las specs
 
@@ -78,6 +78,16 @@ Estas son las reglas que **ninguna funcionalidad puede romper**. Cada spec de es
 | **Cómo se cumple** | Fechas y horas en hora de Ayacucho (`America/Lima`, `reservas/dominio/tiempo.ts`), textos en español sencillo, contraste AA, botones de 44 px en pantallas táctiles y web adaptable a celular y computadora (RC01, spec 016, guía de estilo). Los avisos al jugador van por WhatsApp (RF10, spec 017). |
 | **Cómo se comprueba** | E2E en escritorio y celular (`celular.spec.ts`) y la tabla de contraste de la guía de estilo. |
 
+### 9. Solo datos propios, y solo se reserva donde el dueño aceptó
+
+| | |
+|---|---|
+| **Por qué** | El directorio publica canchas cuyo dueño todavía no usa ReservaYa. Copiar sus datos de otro mapa rompe los términos de ese servicio, y dejar que se reserven haría pagar a un jugador un adelanto que nadie atiende. |
+| **Cómo se cumple** | Los datos del directorio los toma el equipo en la cancha o salen de OpenStreetMap o de la página pública del local, nunca de Google Maps ni de Waze (RC11). No se publica el celular de un dueño sin su permiso. Un local del directorio no recibe reservas: lo impide el disparador `trg_bookings_local_con_reservas` en la base, y sus reservas solo las activa el administrador cuando el local tiene precio y Yape o Plin (ADR-018, spec 019). |
+| **Cómo se comprueba** | Pruebas de PostgreSQL de la migración 014 (`database/pruebas/014_directorio.sql`), Jest (`directorio.test.ts`) y E2E (`directorio.spec.ts`): reservar en el directorio responde `409 LOCAL_SIN_RESERVAS`. |
+
+> **Cambio de la versión 1.1 (07/12/2026):** se agregó la regla 9 con el ADR-018, antes de escribir la spec 019 y su código.
+
 ## Specs que siguen esta constitución
 
 | Spec | Funcionalidad | Reglas que más toca |
@@ -98,3 +108,4 @@ Estas son las reglas que **ninguna funcionalidad puede romper**. Cada spec de es
 | 016 | Interfaz «Deportivo y vivo» | 8 |
 | 017 | Avisos por WhatsApp | 3, 8 |
 | 018 | Integración y despliegue | 6, 7 |
+| 019 | Directorio de canchas | 1, 3, 5, 9 |

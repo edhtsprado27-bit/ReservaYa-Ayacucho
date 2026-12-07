@@ -14,3 +14,4 @@
 | HU10 | Como jugador, quiero recibir por WhatsApp la confirmación de mi reserva (o el motivo si la rechazan o cancelan) y un recordatorio, para no olvidar mi partido. |
 | HU11 | Como jugador, quiero escribir por WhatsApp al local o a la ayuda de la plataforma con el mensaje ya escrito (con mi código de reserva cuando corresponde), para resolver mis dudas rápido sin buscar el número. |
 | HU12 | Como administrador, quiero gestionar las cuentas (cambiar entre jugador y dueño, suspender con motivo y reactivar) y el número de WhatsApp de ayuda, para mantener la plataforma segura y que los usuarios sepan a dónde escribir. |
+| HU13 | Como jugador, quiero ver en el mapa todas las canchas de Huamanga, aunque todavía no reciban reservas, para saber dónde hay una y cómo llegar; y si soy el dueño de una de ellas, quiero pedir con un toque que activen mis reservas o que la quiten. |
