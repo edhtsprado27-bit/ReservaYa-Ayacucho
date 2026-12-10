@@ -2,7 +2,7 @@
 
 > **Versión:** 1.1 · **Fecha:** 07/12/2026 (1.0: 05/12/2026) · **Metodología:** Spec-Driven Development (SDD)
 
-Estas son las reglas que **ninguna funcionalidad puede romper**. Cada spec de esta carpeta (003 a 019) se escribe respetándolas, y su plan técnico y sus criterios de aceptación tienen que cumplirlas. Si una funcionalidad nueva necesita cambiar una regla, primero se cambia esta constitución con un ADR que lo justifique. Después se escribe la spec y, al final, el código.
+Estas son las reglas que **ninguna funcionalidad puede romper**. Cada spec de esta carpeta (003 a 020) se escribe respetándolas, y su plan técnico y sus criterios de aceptación tienen que cumplirlas. Si una funcionalidad nueva necesita cambiar una regla, primero se cambia esta constitución con un ADR que lo justifique. Después se escribe la spec y, al final, el código.
 
 ## Cómo se trabaja con las specs
 
@@ -109,3 +109,4 @@ Estas son las reglas que **ninguna funcionalidad puede romper**. Cada spec de es
 | 017 | Avisos por WhatsApp | 3, 8 |
 | 018 | Integración y despliegue | 6, 7 |
 | 019 | Directorio de canchas | 1, 3, 5, 9 |
+| 020 | Rendimiento y evidencias técnicas | 3, 5, 7 |
