@@ -244,9 +244,28 @@ Medición con `GET /api/salud`, que hace una consulta a la base y otra al servic
 | Login (Supabase Auth), primera llamada | 911 ms | 228 ms |
 | Login, llamadas siguientes | 449 y 417 ms | 42, 77, 67, 54, 29 y 53 ms (**mediana ≈ 53 ms**) |
 
-**Resultado:** cada consulta del servidor a la base tarda unas **6 veces menos**. Lo que sale de la CDN (catálogo, grilla, ficha) no cambia, porque la CDN sigue respondiendo desde el punto más cercano a Ayacucho; mejora todo lo que arma el servidor: reservar, mis reservas, la agenda del dueño, los pagos y el panel del administrador.
+**Resultado en el servidor:** cada consulta del servidor a la base tarda unas **6 veces menos**.
 
-Las pruebas de k6 del Sprint 2 (sección 3) se hicieron con las funciones en `gru1`. Repetir el perfil `sin-cdn` con `iad1` permite comparar el efecto en el tiempo que ve el usuario (comandos en `pruebas-carga/README.md`).
+**Resultado para el usuario (k6, perfil `sin-cdn`, 100 usuarios, 4 min, desde Ayacucho).** Se repitió la prueba del Sprint 2 con las funciones en `iad1` (`pruebas-carga/resultados/eq01-sin-cdn-iad1.json`). Cada pedido salta la CDN y llega a la función:
+
+| Métrica | Catálogo, `gru1` (19/11) | Catálogo, `iad1` (09/12) | Grilla, `gru1` (19/11) | Grilla, `iad1` (09/12) |
+|---|---|---|---|---|
+| Mediana | 122 ms | 242 ms | 278 ms | 278 ms |
+| p90 | 148 ms | 273 ms | 331 ms | 319 ms |
+| p95 | **171 ms** | **300 ms** | **494 ms** | **343 ms** |
+| Máximo (respuestas correctas) | — | — | 944 ms | 640 ms |
+| Pedidos / errores | 2 161 / 1 | 2 089 / 2 | 2 161 / 0 | 2 089 / 0 |
+
+Los 2 errores fueron cortes de la conexión de la casa que generaba la carga (`wsarecv` en `192.168.1.4`), igual que en el Sprint 2. **EQ-01 se sigue cumpliendo con amplio margen** (p95 ≤ 1,5 s y 0,04 % de errores).
+
+**Lo que muestra la comparación** (es un intercambio, no una mejora en todo):
+
+1. **El catálogo sin CDN empeoró ≈ 120 ms.** Sin CDN, el catálogo sale de la memoria del servidor (`CatalogoEnCache`) y casi nunca toca la base (sección 3.2): todo su tiempo es el viaje de ida y vuelta entre Ayacucho y la función, que ahora está en Washington en lugar de São Paulo.
+2. **La grilla quedó igual en la mediana y mejoró en las colas** (p95 de 494 a 343 ms, máximo de 944 a 640 ms). Cada grilla hace una consulta a la base: lo que ahora tarda de más el viaje Ayacucho–Washington se compensa con lo que ya no tarda el viaje São Paulo–Virginia, y el enlace entre continentes, que era el que más variaba, ya no está en el camino.
+3. **Lo que más gana son las operaciones con sesión**, que hacen varias llamadas a Supabase en un mismo pedido (revisar la sesión y después consultar o escribir): reservar, pagar, mis reservas, la agenda y los paneles. Cada llamada ahorra el viaje entre continentes (≈ 430 → ≈ 66 ms en `/api/salud`, que incluye abrir la conexión).
+4. **En el uso normal el catálogo pasa por la CDN**, que responde desde el punto más cercano a Ayacucho sin llegar a la función. El aumento del punto 1 solo se nota cuando la CDN no tiene ninguna copia (`MISS`): cuando la renueva, cada minuto, sigue entregando la copia anterior mientras tanto (`stale-while-revalidate`).
+
+Por eso se mantiene `iad1` (ADR-019): favorece lo que no se puede guardar en caché (lo que depende de cada persona) y deja lo público a cargo de la CDN.
 
 ---
 
@@ -311,14 +330,14 @@ Para ejecutarla: en Postman, *Import* → el archivo `.json` → *Run collection
 
 | Escenario | Medida | Resultado |
 |---|---|---|
-| EQ-01 Rendimiento | p95 ≤ 1,5 s y < 1 % de errores con 100 usuarios | ✔ Cumple: p95 171 ms / 494 ms y 0,02 % de errores, incluso sin CDN (funciones en `gru1`) |
+| EQ-01 Rendimiento | p95 ≤ 1,5 s y < 1 % de errores con 100 usuarios | ✔ Cumple, incluso sin CDN: p95 171 ms / 494 ms y 0,02 % de errores con las funciones en `gru1`; 300 ms / 343 ms y 0,04 % con `iad1` |
 | EQ-01 (carga progresiva) | Hasta 2 000 usuarios | La protección anti-DDoS de Vercel frena la carga desde una sola IP; las respuestas que llegan siguen dentro de la medida |
 | EQ-01 (crecimiento) | Un año de datos (≈ 500 mil reservas) | ✔ Todas las pantallas ≤ 8 ms en la base después de la migración 015 (el panel del administrador bajó de 203 a 7,7 ms) |
 | EQ-02 Consistencia | 1 reserva y 49 × `409` | ✔ Cumple |
 | EQ-04 Seguridad | 100 % de rechazos, sin datos expuestos | ✔ Cumple (16 de 16 con k6; 24 de 24 rutas privadas con Postman, en local y en producción) |
 | API (Postman) | La API publicada cumple su contrato | ✔ 111 de 111 en producción; la primera llamada después de un rato sin uso tarda ≈ 5 s (arranque en frío) |
 | Caché (ADR-004) | Reducir las consultas a la base | ✔ 99,96 % (catálogo) y 89,7 % (grilla) con 2 000 usuarios |
-| Región (ADR-019) | Funciones junto a la base | ✔ Consulta a la base de ≈ 430 ms a ≈ 66 ms |
+| Región (ADR-019) | Funciones junto a la base | ✔ Consulta a la base de ≈ 430 ms a ≈ 66 ms; grilla sin CDN p95 494 → 343 ms; catálogo sin CDN 171 → 300 ms (sale de memoria y la función quedó más lejos del usuario) |
 | Espacio | Plan gratuito de 500 MB | Alcanza para ≈ 1 año con 60 locales; plan de archivo definido |
 
 ## 12. Evidencias
@@ -327,6 +346,7 @@ Para ejecutarla: en Postman, *Import* → el archivo `.json` → *Run collection
 |---|---|
 | `pruebas-carga/resultados/eq01-base.html` | Reporte con gráficos de la prueba de 100 usuarios |
 | `pruebas-carga/resultados/eq01-sin-cdn.json`, `eq01-progresivo.json` | Resúmenes de k6 |
+| `pruebas-carga/resultados/eq01-sin-cdn-iad1.json` | Resumen de k6 sin CDN con las funciones en `iad1` (09/12/2026) |
 | `pruebas-carga/resultados/eq02.json`, `eq04.json` | Resúmenes de concurrencia y seguridad |
 | `img/evidencias/k6-bd-consultas-*.png` | Consultas que llegaron a PostgreSQL |
 | `img/evidencias/vercel-firewall-ddos.png` | Firewall de Vercel durante la prueba de 2 000 usuarios |

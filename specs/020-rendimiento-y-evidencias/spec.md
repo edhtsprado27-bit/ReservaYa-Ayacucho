@@ -52,7 +52,7 @@ El sistema ya cumple sus funciones, pero faltaban tres cosas para poder afirmar 
 | 8 | `datos-de-volumen.sql` en una base que no es la local | Se detiene sin tocar nada | ✔ Mensaje «Este script es solo para la base local de pruebas» |
 | 9 | Colección de Postman contra la app local | 0 fallas | ✔ 33 pedidos, 110 comprobaciones, 0 fallas |
 | 10 | Colección de Postman contra producción | 0 fallas y ningún dato cambiado | ✔ 111 de 111 (09/12/2026, 21:58). La primera corrida, 3 minutos antes, dio 110 de 111: `/api/salud` tardó 5,2 s por el arranque en frío de la función |
-| 11 | k6 `sin-cdn` con las funciones en `iad1` | p95 igual o menor que en el Sprint 2 (171 ms catálogo, 494 ms grilla) | Pendiente: la ejecuta el equipo desde Ayacucho |
+| 11 | k6 `sin-cdn` con las funciones en `iad1` | p95 igual o menor que en el Sprint 2 (171 ms catálogo, 494 ms grilla) | Parcial (09/12/2026): grilla ✔ 494 → 343 ms; catálogo ✘ 171 → 300 ms, porque sin CDN sale de la memoria del servidor y la función quedó más lejos de Ayacucho. Las dos muy por debajo de 1,5 s (EQ-01 cumple) y en el uso normal el catálogo sale de la CDN. Intercambio aceptado en ADR-019 |
 
 ### Cómo se probó (09/12/2026)
 
@@ -75,7 +75,7 @@ El sistema ya cumple sus funciones, pero faltaban tres cosas para poder afirmar 
 - [x] Documentos: análisis de la base, API, modelo de datos, pruebas, integración, despliegue, plan, README y constitución
 - [ ] Ejecutar `015_rendimiento.sql` en Supabase antes del push (usuario)
 - [x] Ejecutar la colección de Postman contra producción y guardar las capturas en `img/evidencias/` (usuario, 09/12)
-- [ ] Repetir k6 `sin-cdn` con `iad1` y anotar el resultado (usuario)
+- [x] Repetir k6 `sin-cdn` con `iad1` y anotar el resultado (usuario, 09/12; `pruebas-carga/resultados/eq01-sin-cdn-iad1.json`)
 
 ### Mejoras futuras
 

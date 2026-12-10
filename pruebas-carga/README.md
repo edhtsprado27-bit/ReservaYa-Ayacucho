@@ -63,7 +63,8 @@ Las pruebas del Sprint 2 se hicieron con las funciones de Vercel en São Paulo (
 k6 run -e PERFIL=sin-cdn --summary-export resultados/eq01-sin-cdn-iad1.json eq01-rendimiento.js
 ```
 
-Referencia del Sprint 2 (`gru1`): catálogo p95 **171 ms**, grilla p95 **494 ms**, 0,02 % de errores.
+Referencia del Sprint 2 (`gru1`): catálogo p95 **171 ms**, grilla p95 **494 ms**, 0,02 % de errores.  
+Resultado del 09/12/2026 (`iad1`): catálogo p95 **300 ms**, grilla p95 **343 ms**, 0,04 % de errores. La explicación está en `docs/06-pruebas-y-calidad/02-pruebas-de-carga-y-analisis-bd.md`, sección 7.
 
 ## Cómo leer el resultado
 
