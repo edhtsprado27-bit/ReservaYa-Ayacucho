@@ -23,7 +23,7 @@ Playwright (Chromium)  ──▶  Web de ReservaYa compilada (next build + next 
                              /storage/v1  subir la captura del pago y verla con enlace firmado
                                   │  cada pedido con el rol anon/authenticated y el usuario del JWT
                                   ▼
-                           PostgreSQL 16 con database/supabase_inicial.sql + migraciones 004 a 014
+                           PostgreSQL 16 con database/supabase_inicial.sql + migraciones 004 a 015
 ```
 
 | Pieza | ¿Real o de prueba? |
@@ -90,6 +90,8 @@ Ejecución del 21/11/2026, con servicios, gestión de usuarios y WhatsApp (paso 
 
 Ejecución del 22/11/2026, con el asistente de canchas (paso 10): **23 de 23 pruebas pasan, en unos 2 minutos**, desde una base nueva con las migraciones 004 a 013. Las pruebas corren sin clave de OpenRouter, así que el asistente responde con sus reglas: es el mismo modo que se usa en producción cuando la IA falla o se acaba el cupo (EQ-03).
 
+Ejecución del 09/12/2026, con la migración 015 (spec 020): **28 de 28 pruebas pasan, en 1,8 minutos**, desde una base nueva con las migraciones 004 a 015. Ninguna prueba cambió: la configuración del local, quitar una cancha y el panel del admin usan la función nueva y dan lo mismo.
+
 Ejecución del 07/12/2026, con el directorio de canchas (spec 019, `directorio.spec.ts`): **28 de 28 pruebas pasan, en 1,9 minutos**, desde una base nueva con las migraciones 004 a 014. Las 25 anteriores pasan sin cambios.
 
 Ejecución del 03/12/2026, con la prueba de integración del Sprint 3 (`salud.spec.ts`) y la del mapa al volver atrás (`mapa.spec.ts`): **25 de 25 pruebas pasan, en 1,5 minutos**, desde una base nueva con las migraciones 004 a 013.
@@ -136,8 +138,9 @@ El trabajo **"Pruebas E2E (Playwright)"** de `.github/workflows/ci.yml` corre de
 |---|---|
 | Servicio `postgres:16` | PostgreSQL vacío solo para esta ejecución |
 | `npx playwright install --with-deps chromium` | Navegador |
-| `npm run e2e:base` | Crea la base: imitación de Supabase + esquema + migraciones 004 a 014 + datos |
+| `npm run e2e:base` | Crea la base: imitación de Supabase + esquema + migraciones 004 a 015 + datos |
 | `psql … -f ../../database/pruebas/014_directorio.sql` | Prueba las reglas del directorio en esa base (46 casos, se deshacen al final) |
+| `psql … -f ../../database/pruebas/015_rendimiento.sql` | Prueba que el conteo de reservas por atender da lo mismo que antes de la migración 015 (se deshace al final) |
 | `npm run build` | Compila la web apuntando al Supabase de pruebas |
 | `npm run e2e` | Levanta el Supabase de pruebas y la web, y ejecuta las 28 pruebas |
 | Resumen | Tabla con cada prueba en la página de la ejecución |

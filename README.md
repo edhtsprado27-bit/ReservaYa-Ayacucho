@@ -40,7 +40,7 @@ El sistema es un **monolito modular** (ADR-001, ADR-009): una sola aplicación N
 | Inteligencia artificial | **OpenRouter** (modelos gratuitos) | Lectura del comprobante y asistente de canchas |
 | Mapa | **OpenStreetMap** + Leaflet | Teselas del mapa, sin clave |
 | CI/CD | **GitHub Actions** + Vercel | Cada push a `main` se prueba (`ci.yml`) y Vercel lo publica solo |
-| Copias de seguridad | **GitHub Actions** | Respaldo semanal cifrado de la base (`respaldo.yml`) |
+| Copias de seguridad | **GitHub Actions** | Respaldo semanal cifrado de la base (`respaldo.yml`; en pausa hasta la prueba piloto) |
 
 Detalle: [`docs/05-implementacion/03-despliegue.md`](docs/05-implementacion/03-despliegue.md) · Integración entre componentes: [`docs/05-implementacion/05-integracion.md`](docs/05-implementacion/05-integracion.md)
 
@@ -59,12 +59,13 @@ ReservaYa-Ayacucho/
 │   └── .env.example           Variables de entorno de ejemplo
 ├── database/
 │   ├── supabase_inicial.sql   Esquema inicial (tablas, restricciones, distritos)
-│   ├── migrations/            Funciones, permisos y cambios (004 a 014, en orden)
+│   ├── migrations/            Funciones, permisos y cambios (004 a 015, en orden)
 │   ├── pruebas/               Pruebas de las reglas de la base (se corren en la base local)
-│   └── analisis/              Consultas de análisis de la base
+│   └── analisis/              Análisis de la base, datos de un año para medir y resultados
 ├── docs/                      Documentación (análisis, arquitectura, diseño, C4, implementación, pruebas)
 ├── specs/                     Constitución SDD y especificaciones de cada funcionalidad
 ├── pruebas-carga/             Pruebas de carga y de calidad con k6
+├── postman/                   Colección de Postman para probar la API publicada
 ├── img/evidencias/            Capturas de las pruebas
 └── .github/workflows/         CI (ci.yml) y respaldo de la base (respaldo.yml)
 ```
@@ -86,7 +87,7 @@ Hay dos formas de tener la base de datos.
 ### Opción A · Con tu propio proyecto de Supabase (igual que producción)
 
 1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
-2. En **SQL Editor** ejecuta, en este orden: `database/supabase_inicial.sql` y luego `database/migrations/004_…` hasta `014_…`.
+2. En **SQL Editor** ejecuta, en este orden: `database/supabase_inicial.sql` y luego `database/migrations/004_…` hasta `015_…`.
 3. En **Authentication → URL Configuration** agrega `http://localhost:3000/**` a las Redirect URLs.
 4. Copia `apps/web/.env.example` como `apps/web/.env.local` y completa la URL y la clave **publishable** del proyecto (Project Settings → API Keys). `OPENROUTER_API_KEY` es opcional: sin ella los pagos pasan a revisión manual y el asistente responde con reglas.
 5. Inicia la web:
@@ -136,8 +137,12 @@ Cuentas de ejemplo (contraseña `Prueba-E2E-2026`): `jugador@e2e.pe`, `dueno@e2e
 | `npm run lint` / `npm run typecheck` | Revisar estilo y tipos |
 | `npm run e2e:base` y `npm run e2e` | Crear la base de pruebas y ejecutar las pruebas E2E (Playwright) |
 | `psql "$E2E_DATABASE_URL" -f ../../database/pruebas/014_directorio.sql` | Probar las reglas del directorio en la base de pruebas (después de `npm run e2e:base`) |
+| `psql "$E2E_DATABASE_URL" -f ../../database/pruebas/015_rendimiento.sql` | Probar que el conteo de reservas por atender da lo mismo que antes de la migración 015 |
+| `psql "$E2E_DATABASE_URL" -q -f ../../database/analisis/datos-de-volumen.sql` | Llenar la base de pruebas con un año de uso (≈ 500 mil reservas); después, `medir-volumen.sql` mide cada pantalla. Solo corre en la base local |
 
 Pruebas de carga con k6: ver [`pruebas-carga/README.md`](pruebas-carga/README.md).
+
+Pruebas de la API sin instalar nada: en **Postman**, *Import* → `postman/ReservaYa-Ayacucho.postman_collection.json` → *Run collection*. Prueba la web publicada (33 pedidos, 110 comprobaciones), no pide contraseñas y no cambia ningún dato. Para probar tu PC, elige el entorno `postman/local.postman_environment.json`.
 
 ---
 

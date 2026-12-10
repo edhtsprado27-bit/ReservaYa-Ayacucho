@@ -1,6 +1,6 @@
 # Despliegue
 
-> **Proyecto:** ReservaYa Ayacucho · **Entornos:** desarrollo local y producción · **Versión:** 2.3 (03/12/2026: verificación con `/api/salud` e integración, Sprint 3)  
+> **Proyecto:** ReservaYa Ayacucho · **Entornos:** desarrollo local y producción · **Versión:** 2.4 (09/12/2026: funciones en `iad1`, migración 015 y respaldo en pausa; spec 020)  
 > **Integración entre componentes:** [`05-integracion.md`](05-integracion.md) · **Cómo ejecutarlo en tu PC:** [README principal](../../README.md#cómo-ejecutarlo)
 
 ---
@@ -15,7 +15,7 @@
 | **Supabase** | PostgreSQL, Auth y Storage (bucket privado `comprobantes`), región **us-east-1** (Virginia del Norte, EE. UU.) | En uso |
 | **OpenRouter** | Modelos de IA gratuitos para leer comprobantes y para el asistente | En uso |
 | **OpenStreetMap** | Teselas del mapa (sin clave) | En uso |
-| **GitHub Actions** | Lint, tipos, pruebas con cobertura (Jest), build y E2E en cada push (`ci.yml`); copia de seguridad semanal cifrada de la base (`respaldo.yml`) | En uso |
+| **GitHub Actions** | Lint, tipos, pruebas con cobertura (Jest), build y E2E en cada push (`ci.yml`); copia de seguridad semanal cifrada de la base (`respaldo.yml`, en pausa hasta la prueba piloto: sección 5) | En uso |
 | **Upstash** | Redis para la caché compartida | Pospuesto (ADR-013) |
 | **Cloudflare** | DNS y CDN delante de Vercel | Descartado: Vercel ya es la CDN y no recomienda otro proxy delante (ADR-016) |
 
@@ -39,7 +39,7 @@
 
 | Paso | Acción |
 |---|---|
-| 1 | Crear el proyecto en Supabase y ejecutar en el SQL Editor el esquema inicial y las migraciones de `database/migrations/` en orden (004 → 014) |
+| 1 | Crear el proyecto en Supabase y ejecutar en el SQL Editor el esquema inicial y las migraciones de `database/migrations/` en orden (004 → 015) |
 | 2 | En Supabase Auth → URL Configuration: Site URL `https://www.reservaya-ayacucho.app` y Redirect URLs `http://localhost:3000/**`, `https://reservaya-ayacucho.vercel.app/**` y `https://www.reservaya-ayacucho.app/**` |
 | 3 | Crear el proyecto en Vercel con **Root Directory** `apps/web` y cargar las variables de entorno |
 | 4 | Hacer push a `main`: Vercel compila (`next build`) y publica |
@@ -119,6 +119,8 @@ X-Vercel-Id: gru1::gru1::kmb5c-1795733251808-353e2289d36c
 
 Supabase gratis no guarda copias de seguridad. El workflow `.github/workflows/respaldo.yml` (ADR-017, spec 015) hace una **cada domingo a las 03:17 de Ayacucho** y también cuando se pide a mano (Actions → «Respaldo de la base de datos» → **Run workflow**).
 
+> **En pausa desde el 09/12/2026.** El paso «Probar la conexión con la base» mostró que Supabase rechaza la contraseña guardada en `SUPABASE_DB_URL` (usuario, servidor y puerto correctos). Como todavía no hay datos reales de locales, se desactivó el workflow (Actions → «Respaldo de la base de datos» → «…» → **Disable workflow**) hasta la prueba piloto. Para volver a usarlo: cambiar la contraseña de la base como dice la tabla de abajo, actualizar el secreto y pulsar **Enable workflow**.
+
 | Paso del workflow | Qué hace |
 |---|---|
 | 1 | Revisa que existan los secretos, la forma de la cadena (Session pooler, puerto 5432, usuario `postgres.<id>`, sin `[YOUR-PASSWORD]` ni corchetes) y **prueba el usuario y la contraseña con `psql`**. Si algo falla, dice qué corregir, sin mostrar la contraseña (`.github/scripts/revisar_conexion_bd.py`) |
@@ -172,5 +174,5 @@ Después se ejecutan en el proyecto nuevo las migraciones posteriores al respald
 | Estado del sistema (web, base de datos, Auth, IA) | `GET /api/salud` (`200` = ok, `503` = degradado) |
 | Errores y registros del servidor | Vercel → proyecto → Logs |
 | Uso y costo de la IA | Tabla `ai_requests` y panel de OpenRouter |
-| Base de datos | Supabase → Reports |
-| Copias de seguridad | GitHub → Actions → «Respaldo de la base de datos» (resumen con filas por tabla; correo de GitHub si falla) |
+| Base de datos | Supabase → Reports; espacio usado frente a los 500 MB gratuitos con la sección 9 de `database/analisis/analisis-bd.sql`, una vez al mes (ADR-020) |
+| Copias de seguridad | GitHub → Actions → «Respaldo de la base de datos» (resumen con filas por tabla; correo de GitHub si falla). En pausa hasta la prueba piloto (sección 5) |

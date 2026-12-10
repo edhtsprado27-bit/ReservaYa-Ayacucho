@@ -1,7 +1,7 @@
 # API REST
 
 > **Proyecto:** ReservaYa Ayacucho · **Base:** `https://www.reservaya-ayacucho.app/api` (también `https://reservaya-ayacucho.vercel.app/api`) · **Formato:** JSON  
-> **Implementación:** Route Handlers de Next.js (`apps/web/src/app/api/**/route.ts`) · **Versión:** 2.3 (03/12/2026: estado del sistema `/api/salud`)  
+> **Implementación:** Route Handlers de Next.js (`apps/web/src/app/api/**/route.ts`) · **Versión:** 2.4 (09/12/2026: colección de Postman, sección 6)  
 > **Autenticación:** sesión de Supabase Auth en cookies (la envía el navegador); la base de datos valida el rol con `auth.uid()`.
 
 ---
@@ -146,3 +146,37 @@ Ejemplo:
 | Sin caché (`private, no-store`) | Reservas, pagos, datos de la cuenta y respuestas del asistente | — | Nunca se guardan en caché compartida. El asistente sí lee el catálogo en memoria y la ficha en caché |
 
 > Aunque la grilla en caché muestre libre un horario recién tomado, **la base de datos igual impide la doble reserva**: el segundo pedido recibe `409`. Lo mismo con el directorio: aunque el CDN siga mostrando por un minuto un local recién pasado al directorio, la base rechaza la reserva (`LOCAL_SIN_RESERVAS`).
+
+---
+
+## 6. Probar la API con Postman
+
+La colección `postman/ReservaYa-Ayacucho.postman_collection.json` (spec 020) prueba la API publicada sin instalar el proyecto y sin contraseñas:
+
+1. En Postman: **Import** → elegir el archivo `.json` de la carpeta `postman/`.
+2. En la colección «ReservaYa Ayacucho · API REST»: **Run** → **Run ReservaYa Ayacucho · API REST**.
+3. Sale la lista de pedidos con cada comprobación en verde o rojo.
+
+| Variable | Valor | Para qué |
+|---|---|---|
+| `baseUrl` | `https://www.reservaya-ayacucho.app` | Contra qué web se prueba. Con el entorno `postman/local.postman_environment.json`, `http://localhost:3000` |
+| `fecha` | Mañana en hora de Ayacucho | La calcula la colección antes de cada pedido |
+| `localId` | Id de un local que acepta reservas | Lo guarda el pedido del catálogo para pedir su grilla |
+| `idFalso` | `00000000-0000-4000-8000-000000000000` | Id que no existe: las rutas privadas se prueban sin tocar datos reales |
+
+| Carpeta | Pedidos | Qué comprueba |
+|---|---|---|
+| 1. Salud y documentación | 3 | `/api/salud` (web, base y login; región `iad1` en producción; sin caché), `/openapi.yaml`, `/api-docs` |
+| 2. Consultas públicas | 4 | Catálogo (sin Yape, Plin ni titular; directorio sin teléfono; pasa por la CDN), grilla de mañana (sin decir quién reservó; pasa por la CDN), grilla sin datos → `400`, asistente sin sesión (reglas, `private, no-store`) |
+| 3. Sin sesión: listas vacías | 2 | `GET /api/reservas` y `GET /api/canchas/mias` → `200` con lista vacía, privadas |
+| 4. Sin sesión: rutas privadas | 24 | Todas las operaciones de jugador, dueño y administrador → `401 SIN_SESION`, sin datos en la respuesta |
+| Todas | 33 | Ninguna responde un error del servidor (`5xx`) |
+
+Desde la terminal, con [newman](https://www.npmjs.com/package/newman) (el ejecutor de Postman):
+
+```
+npx newman run postman/ReservaYa-Ayacucho.postman_collection.json
+```
+
+Ejecución local del 09/12/2026: **33 pedidos, 110 comprobaciones, 0 fallas**. La subida del comprobante (`POST /api/reservas/{id}/pago`) no está en la colección porque necesita una imagen; la prueban Jest y la E2E del jugador.
+

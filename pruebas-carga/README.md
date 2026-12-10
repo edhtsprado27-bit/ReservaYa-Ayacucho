@@ -55,6 +55,16 @@ k6 run --summary-export resultados/eq04.json eq04-seguridad.js
 
 Otra web (por ejemplo `npm run dev`): agrega `-e BASE_URL=http://localhost:3000`.
 
+### Repetir con las funciones en `iad1` (spec 020)
+
+Las pruebas del Sprint 2 se hicieron con las funciones de Vercel en São Paulo (`gru1`). Desde el 09/12/2026 corren en Washington (`iad1`), junto a la base (ADR-019). Para comparar, se repite `sin-cdn` guardando el resultado en un archivo nuevo (no se pisan las evidencias del Sprint 2):
+
+```powershell
+k6 run -e PERFIL=sin-cdn --summary-export resultados/eq01-sin-cdn-iad1.json eq01-rendimiento.js
+```
+
+Referencia del Sprint 2 (`gru1`): catálogo p95 **171 ms**, grilla p95 **494 ms**, 0,02 % de errores.
+
 ## Cómo leer el resultado
 
 - Al final, k6 muestra **THRESHOLDS**: `✓` = se cumplió la medida, `✗` = no se cumplió.

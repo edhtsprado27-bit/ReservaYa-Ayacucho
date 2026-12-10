@@ -1,7 +1,7 @@
 # Modelo de datos
 
-> **Proyecto:** ReservaYa Ayacucho · **Base de datos:** PostgreSQL en Supabase · **Versión:** 2.1 (21/11/2026: servicios, gestión de usuarios y ajustes de la plataforma)  
-> **Archivos:** `database/supabase_inicial.sql` (tablas, restricciones y datos base) y `database/migrations/004` a `014` (funciones, RLS y cambios)
+> **Proyecto:** ReservaYa Ayacucho · **Base de datos:** PostgreSQL en Supabase · **Versión:** 2.2 (09/12/2026: índice de reservas por atender, migración 015)  
+> **Archivos:** `database/supabase_inicial.sql` (tablas, restricciones y datos base) y `database/migrations/004` a `015` (funciones, RLS y cambios)
 
 ---
 
@@ -74,5 +74,6 @@ Cada función corresponde a un método de un repositorio en `apps/web/src/module
 | `ix_payments_reserva_estado` | Estado del pago de una reserva |
 | `ix_receipt_extractions_pago` | Lectura de la IA de cada pago |
 | `ix_ai_requests_funcion_fecha` | Contar el uso de la IA del día por función (cupo del asistente y panel del admin) |
+| `ix_bookings_por_atender` (parcial, 015) | Contar las reservas por atender de una cancha (`fn_reservas_futuras_cancha`): panel del admin, configuración del local, quitar una cancha, suspender un local o pasarlo al directorio. Solo guarda reservas por pagar, en revisión o confirmadas, así que no crece con el historial (2,8 MB con un año de datos) |
 
-> El análisis del comportamiento de la base (planes de ejecución con `EXPLAIN ANALYZE` y resultados de las pruebas de carga) se documenta en el Sprint 2.
+> El análisis del comportamiento de la base (planes de ejecución con `EXPLAIN ANALYZE`, pruebas de carga, medición con un año de datos y espacio frente a los 500 MB gratuitos) está en `docs/06-pruebas-y-calidad/02-pruebas-de-carga-y-analisis-bd.md` (ADR-020).

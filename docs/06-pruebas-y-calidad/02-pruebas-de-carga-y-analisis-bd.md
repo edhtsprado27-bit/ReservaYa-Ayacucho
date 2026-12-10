@@ -1,8 +1,8 @@
 # Pruebas de carga, de calidad y análisis de la base de datos
 
-> **Proyecto:** ReservaYa Ayacucho · **Herramientas:** k6 v2.4.0, Supabase (PostgreSQL, `pg_stat_statements`), Vercel Firewall · **Versión:** 1.0 (Sprint 2)  
-> **Spec:** `specs/008-pruebas-de-calidad/spec.md` · **Scripts:** `pruebas-carga/` · **Consultas:** `database/analisis/analisis-bd.sql`  
-> **Fecha de ejecución:** 19/11/2026, contra la web publicada https://reservaya-ayacucho.vercel.app
+> **Proyecto:** ReservaYa Ayacucho · **Herramientas:** k6 v2.4.0, Supabase (PostgreSQL, `pg_stat_statements`), Vercel Firewall · **Versión:** 1.1  
+> **Specs:** `specs/008-pruebas-de-calidad/spec.md` (Sprint 2) y `specs/020-rendimiento-y-evidencias/spec.md` (secciones 6.2 a 8) · **Scripts:** `pruebas-carga/` · **Consultas:** `database/analisis/`  
+> **Fechas de ejecución:** 19/11/2026 (k6, contra la web publicada https://reservaya-ayacucho.vercel.app) y 08–09/12/2026 (región de las funciones y base con un año de datos)
 
 ---
 
@@ -137,42 +137,176 @@ Evidencias de que **el sistema no se saturó**:
 
 ## 6. Análisis de la base de datos
 
+### 6.1 Diseño y lo observado en el Sprint 2
+
 | Aspecto | Diseño | Lo que se observó |
 |---|---|---|
 | Doble reserva | `EXCLUDE USING gist` (`bookings_no_overlap`) sobre `court_id` y `period`, solo para reservas activas | 50 pedidos simultáneos → 1 reserva (EQ-02) |
-| Consulta más frecuente: «¿este horario está ocupado?» | Usa el mismo predicado que el `EXCLUDE` para aprovechar su índice GiST | Con pocas filas es esperable que PostgreSQL lea la tabla completa (es más barato); la sección 5 de `analisis-bd.sql` fuerza el índice para mostrar que la consulta lo usa cuando la tabla crezca |
+| Consulta más frecuente: «¿este horario está ocupado?» | Usa el mismo predicado que el `EXCLUDE` para aprovechar su índice GiST | Con pocas filas PostgreSQL lee la tabla completa (es más barato); con un año de datos elige el índice solo (sección 6.2) |
 | Límite de 2 reservas por pagar | Índice `ix_bookings_jugador_estado (player_id, status, hold_expires_at)` | Se revisa en cada reserva sin leer toda la tabla |
 | Tiempo de las funciones | `fn_catalogo_canchas` y `fn_disponibilidad_local` | 2–3 ms en promedio; 14 ms el catálogo con 2 000 usuarios |
 | Acceso a datos | Tablas sensibles cerradas a la API (`REVOKE`, RLS); todo pasa por funciones `fn_*` | 0 datos expuestos (EQ-04) |
 | Carga sobre la base | La caché en capas (ADR-004) separa la cantidad de usuarios de la cantidad de consultas | 71 675 pedidos → 3 688 consultas |
 
-Las consultas de la sección 1 a 6 de `database/analisis/analisis-bd.sql` (restricciones, índices, tamaños, `EXPLAIN ANALYZE` y verificación de cruces) son de solo lectura y se pueden ejecutar en el SQL Editor de Supabase para ver el detalle.
+Las secciones 1 a 10 de `database/analisis/analisis-bd.sql` (restricciones, índices, tamaños, `EXPLAIN ANALYZE`, verificación de cruces, espacio usado) son de solo lectura y se pueden ejecutar en el SQL Editor de Supabase para ver el detalle.
+
+### 6.2 La base con un año de datos (spec 020)
+
+Hoy la base de producción tiene pocas filas, así que «todo es rápido» no prueba nada. Para saber cómo se comporta cuando crezca se llenó la base **local** de pruebas con datos de un año de uso y se midió cada pantalla como la cuenta que la usa.
+
+**Cómo se hizo** (se puede repetir en cualquier computadora con PostgreSQL):
+
+```
+cd apps/web
+npm run e2e:base
+psql "$E2E_DATABASE_URL" -q -f ../../database/analisis/medir-volumen.sql
+psql "$E2E_DATABASE_URL" -q -f ../../database/analisis/datos-de-volumen.sql
+psql "$E2E_DATABASE_URL" -q -f ../../database/analisis/medir-volumen.sql
+```
+
+- `datos-de-volumen.sql` se niega a correr si la base no se llama `reservaya_e2e`: nunca toca Supabase.
+- `medir-volumen.sql` repite cada consulta 15 veces con la sesión de la cuenta que la usa (sin sesión, jugador, dueño y administrador) e informa la mediana y el p95. Las reservas que hace para medir `fn_reservar` se deshacen al momento.
+- Son tiempos de la base sola, sin la red: muestran si una consulta se vuelve lenta al crecer la tabla.
+
+| Datos simulados | Cantidad |
+|---|---|
+| Locales | 84 (60 reciben reservas, 20 del directorio y 4 de las pruebas E2E) |
+| Canchas | 205 (3 por local con reservas y 1 por local del directorio) |
+| Usuarios | 3 037 (3 000 jugadores, 30 dueños y las cuentas de las pruebas E2E) |
+| Reservas | 498 339 (365 días hacia atrás y 30 hacia adelante, de 8 a. m. a 11 p. m., con todos los estados) |
+| Pagos | 377 635 (Yape, de las reservas web) |
+| Tiempo de carga | ≈ 26 s |
+
+**Resultados** (mediana / p95 en milisegundos, PostgreSQL 16 local):
+
+| Pantalla | Cuenta | Pocos datos (hoy) | Un año, antes de 015 | Un año, con 015 |
+|---|---|---|---|---|
+| Mapa: catálogo (`GET /api/canchas`) | Sin sesión | 0,43 / 0,64 | 6,60 / 6,87 | 6,64 / 6,85 |
+| Ficha del local | Sin sesión | 0,36 / 0,42 | 0,42 / 0,46 | 0,39 / 0,45 |
+| Grilla de un día (`GET /api/disponibilidad`) | Sin sesión | 1,06 / 1,17 | 2,43 / 2,50 | 2,85 / 2,92 |
+| Mis reservas | Jugador | 0,45 / 0,53 | 1,07 / 1,17 | 1,08 / 1,20 |
+| Reservar (`fn_reservar` completo) | Jugador | 1,34 / 1,88 | 1,78 / 2,51 | 1,85 / 2,65 |
+| Agenda del día | Dueño | 1,00 / 1,92 | 2,12 / 2,46 | 2,22 / 2,69 |
+| Pagos por revisar | Dueño | 0,75 / 0,81 | 3,28 / 3,45 | 3,04 / 3,49 |
+| Locales publicados (panel) | Administrador | 0,38 / 0,47 | **203,01 / 228,38** | **7,66 / 8,20** |
+
+**Lo que se encontró y se corrigió:**
+
+1. Siete de las ocho pantallas siguen en 7 ms o menos con medio millón de reservas (la más pesada es el catálogo, 6,6 ms, porque arma los 83 locales con sus precios y servicios): sus índices funcionan.
+2. El panel del administrador pasó de 0,4 ms a **203 ms**. Para cada una de las 205 canchas contaba sus «reservas por atender» (las que todavía no se juegan y no están canceladas). La función `fn_reservas_futuras_cancha` revisaba el estado de cada reserva con otra función (`fn_estado_visible`) que PostgreSQL no puede integrar en la consulta, así que la llamaba una vez por fila y leía la tabla completa de reservas de cada cancha.
+3. La **migración 015** (`database/migrations/015_rendimiento.sql`) agrega el índice parcial `ix_bookings_por_atender (court_id, ends_at) INCLUDE (status, hold_expires_at)`, solo para las reservas por pagar, en revisión o confirmadas, y escribe la condición dentro de la consulta. Resultado: **203 → 7,7 ms** en el panel, con el mismo resultado para todas las canchas (lo comprueba `database/pruebas/015_rendimiento.sql`, que compara la función nueva con la anterior en casos borde: reserva que ya terminó, en juego, apartado vencido, apartado vigente, en revisión, cancelada y completada).
+4. El mismo conteo se usa en otras cuatro funciones: la configuración del local que ve el dueño, quitar una cancha, suspender un local y pasarlo al directorio (no se permite si quedan reservas por atender). Todas ganan la misma mejora sin cambiar su código.
+
+**Evidencia en el plan de ejecución** (`database/analisis/resultados/4-volumen-indices-y-espacio.txt`):
+
+| Consulta | Plan | Tiempo |
+|---|---|---|
+| Reservas por atender de una cancha (sección 8b) | `Index Only Scan using ix_bookings_por_atender`, `Heap Fetches: 0`: responde solo con el índice, sin leer la tabla | 0,07 ms (176 reservas contadas) |
+| Las 205 canchas a la vez (sección 8c) | Una llamada por cancha | 4,4 ms |
+| «¿Este horario está ocupado?» (sección 4c) | `Index Only Scan using bookings_no_overlap`, elegido por PostgreSQL sin forzarlo | 0,45 ms |
+
+### 6.3 Espacio frente al plan gratuito de Supabase
+
+El plan gratuito de Supabase permite **500 MB** de base de datos por proyecto. Con un año de datos (sección 9 de `analisis-bd.sql`):
+
+| Tabla | Filas | Datos | Índices | Total |
+|---|---|---|---|---|
+| `bookings` | 498 339 | 91 MB | 193 MB | 284 MB |
+| `payments` | 377 635 | 45 MB | 63 MB | 109 MB |
+| Resto | — | — | — | ≈ 3 MB |
+| **Base completa** | | | | **404 MB (80,8 % de 500 MB)** |
+
+Lo que significa:
+
+- Con **60 locales y unas 7 reservas por cancha al día**, el plan gratuito alcanza para **aproximadamente un año** de historial. En Supabase hay que sumar lo que ocupan sus propios esquemas (cuentas, archivos), así que el margen real es algo menor.
+- Dos tercios del espacio de `bookings` son índices. El más grande es `bookings_no_overlap` (58 MB), que no se puede quitar porque es el que impide la doble reserva. El índice nuevo de la migración 015 ocupa solo 2,8 MB porque es parcial (guarda las reservas por atender, no el historial).
+- `payments_booking_id_idx` (16 MB) no se usó en la medición: `ix_payments_reserva_estado` empieza por la misma columna y cubre sus consultas. Es candidato a quitarse más adelante, después de revisar las estadísticas de producción (sección 10) durante unas semanas.
+
+**Qué hacer cuando la base pase de ~350 MB** (decisión registrada, no implementada todavía porque hoy la base es pequeña):
+
+1. Archivar las reservas y pagos de más de 12 meses (pasarlos a un archivo o a otra tabla) y borrarlos de las tablas activas.
+2. Si el sistema ya tiene ingresos, pasar al plan Pro de Supabase (US$25 al mes, 8 GB de disco por proyecto).
+
+La sección 9 de `analisis-bd.sql` muestra el porcentaje usado; conviene revisarla una vez al mes.
 
 ---
 
-## 7. Decisión: Redis queda pospuesto (ADR-013)
+## 7. Región de las funciones (ADR-019)
+
+El 08/12/2026 el panel de Supabase mostró que la base está en **us-east-1 (Virginia del Norte, EE. UU.)**, mientras las funciones de Vercel corrían en `gru1` (São Paulo). Cada consulta a la base viajaba entre Brasil y EE. UU. Desde el 09/12 las funciones corren en `iad1` (Washington, D. C.), junto a la base (`apps/web/vercel.json`).
+
+Medición con `GET /api/salud`, que hace una consulta a la base y otra al servicio de login y devuelve cuánto tardó cada una:
+
+| Componente | Antes (`gru1`, 08/12) | Después (`iad1`, 09/12) |
+|---|---|---|
+| Base de datos, primera llamada (en frío) | 1 119 ms | 415 ms |
+| Base de datos, llamadas siguientes | 430 y 423 ms | 45, 140, 116, 72, 56 y 61 ms (**mediana ≈ 66 ms**) |
+| Login (Supabase Auth), primera llamada | 911 ms | 228 ms |
+| Login, llamadas siguientes | 449 y 417 ms | 42, 77, 67, 54, 29 y 53 ms (**mediana ≈ 53 ms**) |
+
+**Resultado:** cada consulta del servidor a la base tarda unas **6 veces menos**. Lo que sale de la CDN (catálogo, grilla, ficha) no cambia, porque la CDN sigue respondiendo desde el punto más cercano a Ayacucho; mejora todo lo que arma el servidor: reservar, mis reservas, la agenda del dueño, los pagos y el panel del administrador.
+
+Las pruebas de k6 del Sprint 2 (sección 3) se hicieron con las funciones en `gru1`. Repetir el perfil `sin-cdn` con `iad1` permite comparar el efecto en el tiempo que ve el usuario (comandos en `pruebas-carga/README.md`).
+
+---
+
+## 8. Las capas de caché hoy
+
+La tabla completa está en `docs/05-implementacion/02-api-rest.md`, sección 5. Lo que cambió desde las mediciones del Sprint 2:
+
+| Cambio | Por qué |
+|---|---|
+| La ficha pública del local se guarda 1 min en la caché de Next.js (`"use cache"`) | Es la página que más se abre después del mapa y cambia poco |
+| Al cambiar precios, horario, servicios, el estado del local o si recibe reservas, se renuevan al instante la ficha y la memoria del catálogo (`refrescarVistasPublicas`: `revalidateTag` + `CatalogoEnCache.invalidar`) | El dueño ve su cambio publicado enseguida y el mapa muestra si un local recibe reservas |
+| El WhatsApp de ayuda se guarda por horas y se renueva al guardarlo en `/admin` | Aparece en todas las páginas |
+| Las respuestas con datos de una persona (reservas, pagos, cuenta, asistente) llevan `private, no-store` | Ninguna caché compartida puede guardarlas |
+
+La colección de Postman (`postman/`, sección 10) comprueba estas cabeceras en cada ejecución: catálogo y grilla se pueden guardar en la CDN; «mis reservas», el asistente y el estado del sistema, no.
+
+---
+
+## 9. Decisión: Redis queda pospuesto (ADR-013)
 
 El plan incluía Redis (Upstash) en el Sprint 2 para compartir la caché entre instancias de Vercel. Las mediciones muestran que hoy no aporta:
 
 - El CDN de Vercel ya es una caché compartida entre todas las instancias: absorbió el 99,96 % del catálogo y el 89,7 % de la grilla.
 - Las consultas que llegan a la base tardan 2–3 ms; un viaje a Redis (otro servicio en otra región) tardaría lo mismo o más.
+- Con un año de datos ninguna pantalla pasa de 8 ms en la base (sección 6.2): el problema que encontró la medición se resolvió con un índice, no con más caché.
 - Agregarlo sumaría otro servicio que mantener, con su propio límite gratuito, sin una mejora medible.
 
 Se volverá a evaluar si la base supera ~50 ms por consulta o si las consultas por segundo se acercan al límite del plan gratuito de Supabase. Como la caché está detrás del puerto del repositorio, agregar Redis sería crear otro decorador, sin tocar los casos de uso.
 
 ---
 
-## 8. Resumen
+## 10. Pruebas de la API con Postman
+
+`postman/ReservaYa-Ayacucho.postman_collection.json` tiene 33 pedidos con 110 comprobaciones y no necesita contraseñas ni claves:
+
+| Grupo | Qué comprueba |
+|---|---|
+| Salud y documentación | `/api/salud` (web, base y login funcionan; en producción la región es `iad1`), `/openapi.yaml` y `/api-docs` |
+| Consultas públicas | Catálogo (sin números de Yape, Plin ni titular; los locales del directorio sin teléfono), grilla de mañana del primer local con reservas, grilla sin datos → `400`, asistente sin sesión (responde con reglas, sin gastar la IA) |
+| Sin sesión: listas vacías | «Mis reservas» y «mis locales» devuelven listas vacías y son privadas |
+| Sin sesión: rutas privadas | 24 rutas de jugador, dueño y administrador responden `401 SIN_SESION` sin ningún dato. Usan un id que no existe: no cambian nada aunque se ejecuten contra producción |
+
+Ejecución local del 09/12/2026 (app compilada + base de pruebas): **33 pedidos, 110 comprobaciones, 0 fallas**, 7 ms de promedio por pedido. Para ejecutarla: en Postman, *Import* → el archivo `.json` → *Run collection*; o en la terminal, `npx newman run postman/ReservaYa-Ayacucho.postman_collection.json`.
+
+---
+
+## 11. Resumen
 
 | Escenario | Medida | Resultado |
 |---|---|---|
-| EQ-01 Rendimiento | p95 ≤ 1,5 s y < 1 % de errores con 100 usuarios | ✔ Cumple: p95 171 ms / 494 ms y 0,02 % de errores, incluso sin CDN |
+| EQ-01 Rendimiento | p95 ≤ 1,5 s y < 1 % de errores con 100 usuarios | ✔ Cumple: p95 171 ms / 494 ms y 0,02 % de errores, incluso sin CDN (funciones en `gru1`) |
 | EQ-01 (carga progresiva) | Hasta 2 000 usuarios | La protección anti-DDoS de Vercel frena la carga desde una sola IP; las respuestas que llegan siguen dentro de la medida |
+| EQ-01 (crecimiento) | Un año de datos (≈ 500 mil reservas) | ✔ Todas las pantallas ≤ 8 ms en la base después de la migración 015 (el panel del administrador bajó de 203 a 7,7 ms) |
 | EQ-02 Consistencia | 1 reserva y 49 × `409` | ✔ Cumple |
-| EQ-04 Seguridad | 100 % de rechazos, sin datos expuestos | ✔ Cumple (16 de 16) |
+| EQ-04 Seguridad | 100 % de rechazos, sin datos expuestos | ✔ Cumple (16 de 16 con k6; 24 de 24 rutas privadas con Postman) |
 | Caché (ADR-004) | Reducir las consultas a la base | ✔ 99,96 % (catálogo) y 89,7 % (grilla) con 2 000 usuarios |
+| Región (ADR-019) | Funciones junto a la base | ✔ Consulta a la base de ≈ 430 ms a ≈ 66 ms |
+| Espacio | Plan gratuito de 500 MB | Alcanza para ≈ 1 año con 60 locales; plan de archivo definido |
 
-## 9. Evidencias
+## 12. Evidencias
 
 | Archivo | Contenido |
 |---|---|
@@ -181,3 +315,6 @@ Se volverá a evaluar si la base supera ~50 ms por consulta o si las consultas p
 | `pruebas-carga/resultados/eq02.json`, `eq04.json` | Resúmenes de concurrencia y seguridad |
 | `img/evidencias/k6-bd-consultas-*.png` | Consultas que llegaron a PostgreSQL |
 | `img/evidencias/vercel-firewall-ddos.png` | Firewall de Vercel durante la prueba de 2 000 usuarios |
+| `database/analisis/resultados/1-pocos-datos.txt` a `3-volumen-con-015.txt` | Tiempo de cada pantalla con pocos datos y con un año de datos, antes y después de la migración 015 |
+| `database/analisis/resultados/4-volumen-indices-y-espacio.txt` | Planes de ejecución, tamaño de tablas e índices y uso de cada índice con un año de datos |
+| `postman/ReservaYa-Ayacucho.postman_collection.json` | Colección de pruebas de la API |

@@ -42,7 +42,7 @@ flowchart TB
 | Aplicación (web + API) | Vercel, proyecto `reservaya-ayacucho`, Root Directory `apps/web` | Variables `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `OPENROUTER_API_KEY` (Secret) |
 | CDN y HTTPS | Vercel | `Cache-Control` en cada respuesta pública; certificado automático |
 | Dominio | Name.com | `A @ → 216.198.79.1` y `CNAME www → Vercel`; `reservaya-ayacucho.app` redirige con 308 a `www` |
-| Base de datos | Supabase PostgreSQL | `database/supabase_inicial.sql` + migraciones 004 a 014; `pg_cron` libera apartados vencidos |
+| Base de datos | Supabase PostgreSQL | `database/supabase_inicial.sql` + migraciones 004 a 015; `pg_cron` libera apartados vencidos |
 | Cuentas | Supabase Auth | Site URL y Redirect URLs del dominio propio y de `localhost` |
 | Archivos | Supabase Storage | Bucket privado `comprobantes`, solo enlaces firmados de 15 min |
 | IA | OpenRouter | Modelos `:free` definidos en la tabla `ai_model_configs` |
@@ -136,7 +136,7 @@ Las dos ramas corren en paralelo: si una prueba falla, el commit queda en rojo e
 | Revisar estilo y tipos | ESLint, TypeScript | Sin errores |
 | Pruebas unitarias e integración | Jest | 420 pruebas, cobertura de líneas sobre 99 % (mínimo 80 %) |
 | Compilar | `next build` | Aplicación lista para Vercel |
-| Reglas de la base | `psql` sobre la misma base de pruebas | 46 comprobaciones del directorio (`database/pruebas/014_directorio.sql`), en una transacción que se deshace |
+| Reglas de la base | `psql` sobre la misma base de pruebas | 46 comprobaciones del directorio (`database/pruebas/014_directorio.sql`) y el conteo de reservas por atender (`015_rendimiento.sql`), cada una en una transacción que se deshace |
 | Pruebas E2E | Playwright contra PostgreSQL 16 con el esquema y las migraciones reales | 28 pruebas: jugador, dueño, admin, celular, doble reserva, mapa al volver atrás, salud, directorio |
 | Publicar | Vercel | Cada push a `main` queda en producción en 1 a 2 minutos |
 | Migraciones | Supabase SQL Editor | Se ejecutan **antes** del push que las necesita (ver `03-despliegue.md`) |

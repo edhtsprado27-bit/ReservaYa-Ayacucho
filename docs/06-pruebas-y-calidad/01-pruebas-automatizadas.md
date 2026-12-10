@@ -77,6 +77,10 @@ Ejecución del 07/12/2026, con el directorio de canchas (spec 019): **420 de 420
 
 Mínimo exigido en `jest.config.mjs`: 80 % de líneas, sentencias y funciones y 70 % de ramas. Si la cobertura baja de eso, la prueba falla.
 
+![Reporte de cobertura de Jest (09/12/2026)](../../img/evidencias/cobertura-jest.png)
+
+El reporte es el de `coverage/lcov-report/index.html` (comando `npm run test:cobertura`), el mismo que GitHub Actions guarda como artefacto `reporte-cobertura`. La ejecución del 09/12/2026, después de la spec 020, dio los mismos 420 de 420 y la misma cobertura: la spec 020 no cambió código de la aplicación.
+
 **Qué se mide:** los módulos (`src/modules/**`) y las rutas de la API (`src/app/api/**/route.ts`). No se miden los componentes visuales de React ni los clientes de conexión de Supabase: esos los recorren las pruebas E2E ([`03-pruebas-e2e.md`](03-pruebas-e2e.md)).
 
 ---
@@ -97,6 +101,17 @@ Algunas reglas viven solo en la base de datos, porque ahí no se pueden saltar (
 
 Ejecución del 07/12/2026: **46 de 46** (`psql "$E2E_DATABASE_URL" -f ../../database/pruebas/014_directorio.sql`, después de `npm run e2e:base`). También corre en GitHub Actions, en el trabajo de las E2E.
 
+La migración 015 (spec 020) cambió cómo se cuentan las reservas por atender de una cancha, para que siga rápido con un año de datos. `database/pruebas/015_rendimiento.sql` comprueba que el resultado es **exactamente el mismo** que con la versión anterior:
+
+| Qué comprueba | Casos |
+|---|---|
+| 7 reservas en los bordes de la regla: confirmada que ya terminó, confirmada en juego (empezó hace 3 h), apartado vencido, apartado vigente, en revisión de pago, cancelada y completada. Cuentan 3 (en juego, apartado vigente y en revisión), igual que con la versión anterior | 2 |
+| La función nueva y la anterior dan el mismo número en **todas** las canchas de la base | 1 |
+| La función sigue cerrada a las cuentas (solo la usan otras funciones) | 1 |
+| El índice parcial `ix_bookings_por_atender` existe con su condición | 1 |
+
+Ejecución del 09/12/2026: pasa con los datos de las E2E y con la base de un año de datos (`database/analisis/datos-de-volumen.sql`, ≈ 500 mil reservas). También corre en GitHub Actions, después de la de 014.
+
 ---
 
 ## 5. Integración continua (GitHub Actions)
@@ -112,7 +127,7 @@ El archivo `.github/workflows/ci.yml` se ejecuta en cada push y pull request a `
 | 5. Resumen de cobertura | Tabla en la página de la ejecución |
 | 6. Reporte de cobertura | Artefacto `reporte-cobertura` (30 días) |
 | 7. Compilación | `npm run build` |
-| 8. Pruebas E2E (trabajo aparte, si 1–7 pasan) | PostgreSQL 16 + `npm run e2e:base` + reglas del directorio en SQL (`database/pruebas/014_directorio.sql`) + `npm run build` + `npm run e2e`; informe, capturas y videos como artefactos `informe-e2e` y `evidencias-e2e` |
+| 8. Pruebas E2E (trabajo aparte, si 1–7 pasan) | PostgreSQL 16 + `npm run e2e:base` + reglas de la base en SQL (`database/pruebas/014_directorio.sql` y `015_rendimiento.sql`) + `npm run build` + `npm run e2e`; informe, capturas y videos como artefactos `informe-e2e` y `evidencias-e2e` |
 
 Para ver los resultados: GitHub → pestaña **Actions** → ejecución del commit. Si un paso falla, el commit aparece con una ✗ roja.
 
@@ -122,6 +137,7 @@ Para ver los resultados: GitHub → pestaña **Actions** → ejecución del comm
 
 - Especificación: `apps/web/public/openapi.yaml` (OpenAPI 3.0.3, validada con Redocly CLI).
 - Página interactiva: **`/api-docs`** (Swagger UI).
+- Colección de Postman: `postman/ReservaYa-Ayacucho.postman_collection.json` (33 pedidos, 110 comprobaciones, sin contraseñas). Prueba la API publicada sin instalar el proyecto; detalle en [`02-pruebas-de-carga-y-analisis-bd.md`](02-pruebas-de-carga-y-analisis-bd.md), sección 10.
 
 ![Swagger UI de ReservaYa](../../img/evidencias/swagger-api-docs.png)
 
