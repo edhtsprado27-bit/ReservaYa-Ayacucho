@@ -137,7 +137,7 @@ Para ver los resultados: GitHub → pestaña **Actions** → ejecución del comm
 
 - Especificación: `apps/web/public/openapi.yaml` (OpenAPI 3.0.3, validada con Redocly CLI).
 - Página interactiva: **`/api-docs`** (Swagger UI).
-- Colección de Postman: `postman/ReservaYa-Ayacucho.postman_collection.json` (33 pedidos, 110 comprobaciones, sin contraseñas). Prueba la API publicada sin instalar el proyecto; detalle en [`02-pruebas-de-carga-y-analisis-bd.md`](02-pruebas-de-carga-y-analisis-bd.md), sección 10.
+- Colección de Postman: `postman/ReservaYa-Ayacucho.postman_collection.json` (33 pedidos y 111 comprobaciones contra producción, sin contraseñas; 111 de 111 el 09/12/2026). Prueba la API publicada sin instalar el proyecto; detalle en [`02-pruebas-de-carga-y-analisis-bd.md`](02-pruebas-de-carga-y-analisis-bd.md), sección 10.
 
 ![Swagger UI de ReservaYa](../../img/evidencias/swagger-api-docs.png)
 

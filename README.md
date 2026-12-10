@@ -142,7 +142,7 @@ Cuentas de ejemplo (contraseña `Prueba-E2E-2026`): `jugador@e2e.pe`, `dueno@e2e
 
 Pruebas de carga con k6: ver [`pruebas-carga/README.md`](pruebas-carga/README.md).
 
-Pruebas de la API sin instalar nada: en **Postman**, *Import* → `postman/ReservaYa-Ayacucho.postman_collection.json` → *Run collection*. Prueba la web publicada (33 pedidos, 110 comprobaciones), no pide contraseñas y no cambia ningún dato. Para probar tu PC, elige el entorno `postman/local.postman_environment.json`.
+Pruebas de la API sin instalar nada: en **Postman**, *Import* → `postman/ReservaYa-Ayacucho.postman_collection.json` → *Run collection*. Prueba la web publicada (33 pedidos, 111 comprobaciones; 111 de 111 el 09/12/2026), no pide contraseñas y no cambia ningún dato. Para probar tu PC, elige el entorno `postman/local.postman_environment.json`.
 
 ---
 

@@ -178,5 +178,5 @@ Desde la terminal, con [newman](https://www.npmjs.com/package/newman) (el ejecut
 npx newman run postman/ReservaYa-Ayacucho.postman_collection.json
 ```
 
-Ejecución local del 09/12/2026: **33 pedidos, 110 comprobaciones, 0 fallas**. La subida del comprobante (`POST /api/reservas/{id}/pago`) no está en la colección porque necesita una imagen; la prueban Jest y la E2E del jugador.
+Ejecución del 09/12/2026: en local, **110 de 110**; contra producción, **111 de 111** (la comprobación extra revisa la región `iad1`), con 398 ms de promedio por pedido. En la primera corrida contra producción, `/api/salud` tardó 5,2 s por el arranque en frío de la función de Vercel; detalle en `docs/06-pruebas-y-calidad/02-pruebas-de-carga-y-analisis-bd.md`, sección 10. La subida del comprobante (`POST /api/reservas/{id}/pago`) no está en la colección porque necesita una imagen; la prueban Jest y la E2E del jugador.
 

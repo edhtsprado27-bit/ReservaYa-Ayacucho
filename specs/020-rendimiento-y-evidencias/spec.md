@@ -34,7 +34,7 @@ El sistema ya cumple sus funciones, pero faltaban tres cosas para poder afirmar 
 | `database/pruebas/015_rendimiento.sql` | Compara la función nueva con la anterior en todas las canchas y en 7 casos borde; comprueba que sigue cerrada a las cuentas y que el índice existe. Corre en GitHub Actions |
 | `database/analisis/analisis-bd.sql` | Secciones 8 (índice nuevo y su plan), 9 (espacio frente a 500 MB) y 10 (tamaño y uso de cada índice) |
 | `database/analisis/resultados/` | Salidas de las mediciones: pocos datos, un año antes y después de 015, planes y espacio |
-| `postman/` | Colección (33 pedidos, 110 comprobaciones) y entorno para la computadora local |
+| `postman/` | Colección (33 pedidos, 110 comprobaciones; 111 contra producción) y entorno para la computadora local |
 | `img/evidencias/cobertura-jest.png` | Reporte de cobertura de Jest |
 | `.github/workflows/ci.yml` | El paso de pruebas de PostgreSQL también ejecuta `015_rendimiento.sql` |
 
@@ -51,7 +51,7 @@ El sistema ya cumple sus funciones, pero faltaban tres cosas para poder afirmar 
 | 7 | Espacio con un año de datos | Medido y con decisión | ✔ 404 MB (80,8 % de 500 MB); archivo o plan Pro al pasar de ~350 MB (ADR-020) |
 | 8 | `datos-de-volumen.sql` en una base que no es la local | Se detiene sin tocar nada | ✔ Mensaje «Este script es solo para la base local de pruebas» |
 | 9 | Colección de Postman contra la app local | 0 fallas | ✔ 33 pedidos, 110 comprobaciones, 0 fallas |
-| 10 | Colección de Postman contra producción | 0 fallas y ningún dato cambiado | Pendiente: la ejecuta el equipo desde Postman (la red de esta sesión no llega al dominio) |
+| 10 | Colección de Postman contra producción | 0 fallas y ningún dato cambiado | ✔ 111 de 111 (09/12/2026, 21:58). La primera corrida, 3 minutos antes, dio 110 de 111: `/api/salud` tardó 5,2 s por el arranque en frío de la función |
 | 11 | k6 `sin-cdn` con las funciones en `iad1` | p95 igual o menor que en el Sprint 2 (171 ms catálogo, 494 ms grilla) | Pendiente: la ejecuta el equipo desde Ayacucho |
 
 ### Cómo se probó (09/12/2026)
@@ -59,6 +59,7 @@ El sistema ya cumple sus funciones, pero faltaban tres cosas para poder afirmar 
 - **PostgreSQL 16** con el esquema real y las migraciones 004 a 015: `015_rendimiento.sql` y `014_directorio.sql` pasan con pocos datos y con un año de datos. La migración 015 se ejecutó dos veces seguidas sin errores.
 - **Mediciones:** `database/analisis/resultados/` (tabla completa en `docs/06-pruebas-y-calidad/02-pruebas-de-carga-y-analisis-bd.md`, sección 6.2).
 - **Postman (newman 6.2.3)** contra la app compilada con la base de pruebas: 33 de 33 pedidos, 110 de 110 comprobaciones.
+- **Postman contra producción**, desde Ayacucho: 111 de 111, con 398 ms de promedio por pedido (`img/evidencias/postman-produccion.png`). La primera corrida encontró el arranque en frío de la función de Vercel (`img/evidencias/postman-arranque-en-frio.png`).
 - **E2E (Playwright):** 28 de 28 desde una base nueva con las migraciones 004 a 015, en 1,8 minutos.
 - **Jest:** 420 de 420 y la misma cobertura (99,35 % de líneas); ESLint y TypeScript sin errores.
 
@@ -73,7 +74,7 @@ El sistema ya cumple sus funciones, pero faltaban tres cosas para poder afirmar 
 - [x] Imagen de la cobertura de Jest
 - [x] Documentos: análisis de la base, API, modelo de datos, pruebas, integración, despliegue, plan, README y constitución
 - [ ] Ejecutar `015_rendimiento.sql` en Supabase antes del push (usuario)
-- [ ] Ejecutar la colección de Postman contra producción y guardar la captura en `img/evidencias/postman-produccion.png` (usuario)
+- [x] Ejecutar la colección de Postman contra producción y guardar las capturas en `img/evidencias/` (usuario, 09/12)
 - [ ] Repetir k6 `sin-cdn` con `iad1` y anotar el resultado (usuario)
 
 ### Mejoras futuras
@@ -81,3 +82,4 @@ El sistema ya cumple sus funciones, pero faltaban tres cosas para poder afirmar 
 - Archivar las reservas y pagos de más de 12 meses cuando la base pase de ~350 MB (ADR-020)
 - Revisar en producción si `payments_booking_id_idx` se usa (sección 10 de `analisis-bd.sql`); si no, quitarlo libera ≈ 16 MB por año
 - Ejecutar la colección de Postman en GitHub Actions contra cada despliegue de Vercel
+- Medir cuánto tarda la primera visita después de un rato sin uso (arranque en frío, ≈ 5 s el 09/12) y, si los usuarios lo notan, evaluar las opciones de Vercel para mantener la función activa

@@ -280,7 +280,7 @@ Se volverá a evaluar si la base supera ~50 ms por consulta o si las consultas p
 
 ## 10. Pruebas de la API con Postman
 
-`postman/ReservaYa-Ayacucho.postman_collection.json` tiene 33 pedidos con 110 comprobaciones y no necesita contraseñas ni claves:
+`postman/ReservaYa-Ayacucho.postman_collection.json` tiene 33 pedidos con 110 comprobaciones (111 contra producción, donde además revisa que las funciones corran en `iad1`) y no necesita contraseñas ni claves:
 
 | Grupo | Qué comprueba |
 |---|---|
@@ -289,7 +289,21 @@ Se volverá a evaluar si la base supera ~50 ms por consulta o si las consultas p
 | Sin sesión: listas vacías | «Mis reservas» y «mis locales» devuelven listas vacías y son privadas |
 | Sin sesión: rutas privadas | 24 rutas de jugador, dueño y administrador responden `401 SIN_SESION` sin ningún dato. Usan un id que no existe: no cambian nada aunque se ejecuten contra producción |
 
-Ejecución local del 09/12/2026 (app compilada + base de pruebas): **33 pedidos, 110 comprobaciones, 0 fallas**, 7 ms de promedio por pedido. Para ejecutarla: en Postman, *Import* → el archivo `.json` → *Run collection*; o en la terminal, `npx newman run postman/ReservaYa-Ayacucho.postman_collection.json`.
+**Resultados del 09/12/2026:**
+
+| Dónde | Comprobaciones | Duración total | Promedio por pedido |
+|---|---|---|---|
+| App local (compilada, con la base de pruebas; newman) | **110 de 110** | 0,8 s | 7 ms |
+| Producción, primera corrida (21:55, Postman desde Ayacucho) | **110 de 111**: falló solo «Responde en menos de 5 s» de `/api/salud`, que tardó 5 173 ms | 23,6 s | — |
+| Producción, segunda corrida (21:58, *Run Again*) | **111 de 111**, 0 errores | 17,0 s | 398 ms |
+
+![Postman contra producción: 111 de 111](../../img/evidencias/postman-produccion.png)
+
+**Hallazgo: arranque en frío.** En la primera corrida, el primer pedido (`/api/salud`) tardó 5,2 s; los demás respondieron normal. Cuando nadie usa la web por un rato, Vercel apaga la función del servidor, y la primera visita espera a que vuelva a arrancar. Tres minutos después, con la función ya encendida, la misma comprobación pasó. Solo le pasa a la primera persona después de un rato sin uso: lo que sale de la CDN (mapa, grilla, ficha) no se ve afectado.
+
+![Primera corrida: el arranque en frío de /api/salud](../../img/evidencias/postman-arranque-en-frio.png)
+
+Para ejecutarla: en Postman, *Import* → el archivo `.json` → *Run collection*; o en la terminal, `npx newman run postman/ReservaYa-Ayacucho.postman_collection.json`.
 
 ---
 
@@ -301,7 +315,8 @@ Ejecución local del 09/12/2026 (app compilada + base de pruebas): **33 pedidos,
 | EQ-01 (carga progresiva) | Hasta 2 000 usuarios | La protección anti-DDoS de Vercel frena la carga desde una sola IP; las respuestas que llegan siguen dentro de la medida |
 | EQ-01 (crecimiento) | Un año de datos (≈ 500 mil reservas) | ✔ Todas las pantallas ≤ 8 ms en la base después de la migración 015 (el panel del administrador bajó de 203 a 7,7 ms) |
 | EQ-02 Consistencia | 1 reserva y 49 × `409` | ✔ Cumple |
-| EQ-04 Seguridad | 100 % de rechazos, sin datos expuestos | ✔ Cumple (16 de 16 con k6; 24 de 24 rutas privadas con Postman) |
+| EQ-04 Seguridad | 100 % de rechazos, sin datos expuestos | ✔ Cumple (16 de 16 con k6; 24 de 24 rutas privadas con Postman, en local y en producción) |
+| API (Postman) | La API publicada cumple su contrato | ✔ 111 de 111 en producción; la primera llamada después de un rato sin uso tarda ≈ 5 s (arranque en frío) |
 | Caché (ADR-004) | Reducir las consultas a la base | ✔ 99,96 % (catálogo) y 89,7 % (grilla) con 2 000 usuarios |
 | Región (ADR-019) | Funciones junto a la base | ✔ Consulta a la base de ≈ 430 ms a ≈ 66 ms |
 | Espacio | Plan gratuito de 500 MB | Alcanza para ≈ 1 año con 60 locales; plan de archivo definido |
@@ -318,3 +333,4 @@ Ejecución local del 09/12/2026 (app compilada + base de pruebas): **33 pedidos,
 | `database/analisis/resultados/1-pocos-datos.txt` a `3-volumen-con-015.txt` | Tiempo de cada pantalla con pocos datos y con un año de datos, antes y después de la migración 015 |
 | `database/analisis/resultados/4-volumen-indices-y-espacio.txt` | Planes de ejecución, tamaño de tablas e índices y uso de cada índice con un año de datos |
 | `postman/ReservaYa-Ayacucho.postman_collection.json` | Colección de pruebas de la API |
+| `img/evidencias/postman-produccion.png`, `postman-arranque-en-frio.png` | Corridas de la colección contra producción (111 de 111, y la primera con el arranque en frío) |
