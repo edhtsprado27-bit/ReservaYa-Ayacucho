@@ -1122,7 +1122,7 @@ components:
           properties:
             version: { type: string, description: Commit desplegado (7 caracteres), example: 4594acc }
             entorno: { type: string, example: production }
-            region: { type: string, description: Región de la función de Vercel, example: gru1 }
+            region: { type: string, description: Región de la función de Vercel, example: iad1 }
         fecha: { type: string, format: date-time }
     Error:
       type: object
