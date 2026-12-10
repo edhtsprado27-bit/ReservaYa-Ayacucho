@@ -1,0 +1,92 @@
+ReservaYa Ayacucho · Índices y espacio con un año de datos (secciones 4c, 8, 9 y 10 de analisis-bd.sql)
+Fecha: 09/12/2026 · PostgreSQL 16 local (base reservaya_e2e) · datos-de-volumen.sql, migraciones 001 a 015
+Los contadores «veces_usado» incluyen la carga de los datos (cada reserva insertada revisa bookings_no_overlap).
+--------------------------------------------------------------------------------
+
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Index Only Scan using bookings_no_overlap on bookings b  (cost=7.89..15.91 rows=1 width=4) (actual time=0.391..0.392 rows=0 loops=1)
+   Index Cond: ((court_id = $0) AND (period && tstzrange((now() + '7 days'::interval), (now() + '7 days 01:00:00'::interval), '[)'::text)))
+   Heap Fetches: 0
+   Buffers: shared hit=34
+   InitPlan 1 (returns $0)
+     ->  Limit  (cost=7.59..7.59 rows=1 width=25) (actual time=0.068..0.069 rows=1 loops=1)
+           Buffers: shared hit=7
+           ->  Sort  (cost=7.59..8.10 rows=205 width=25) (actual time=0.067..0.067 rows=1 loops=1)
+                 Sort Key: courts.name
+                 Sort Method: top-N heapsort  Memory: 25kB
+                 Buffers: shared hit=7
+                 ->  Seq Scan on courts  (cost=0.00..6.56 rows=205 width=25) (actual time=0.006..0.029 rows=205 loops=1)
+                       Filter: (status = 'active'::court_status)
+                       Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=359
+ Planning Time: 0.808 ms
+ Execution Time: 0.425 ms
+
+         indice          |                                                                                                                        definicion                                                                                                                        
+-------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ ix_bookings_por_atender | CREATE INDEX ix_bookings_por_atender ON public.bookings USING btree (court_id, ends_at) INCLUDE (status, hold_expires_at) WHERE (status = ANY (ARRAY['pending_payment'::booking_status, 'payment_review'::booking_status, 'confirmed'::booking_status]))
+
+                                                                          QUERY PLAN                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=10.08..10.09 rows=1 width=8) (actual time=0.055..0.056 rows=1 loops=1)
+   Buffers: shared hit=9
+   InitPlan 1 (returns $0)
+     ->  Limit  (cost=0.42..1.21 rows=1 width=16) (actual time=0.020..0.020 rows=1 loops=1)
+           Buffers: shared hit=4
+           ->  Index Only Scan using ix_bookings_por_atender on bookings x  (cost=0.42..1705.96 rows=2152 width=16) (actual time=0.019..0.019 rows=1 loops=1)
+                 Index Cond: (ends_at > now())
+                 Filter: (status = 'confirmed'::booking_status)
+                 Heap Fetches: 0
+                 Buffers: shared hit=4
+   ->  Index Only Scan using ix_bookings_por_atender on bookings b  (cost=0.42..8.83 rows=15 width=0) (actual time=0.028..0.045 rows=176 loops=1)
+         Index Cond: ((court_id = $0) AND (ends_at > now()))
+         Filter: ((status <> 'pending_payment'::booking_status) OR (hold_expires_at IS NULL) OR (hold_expires_at > now()))
+         Heap Fetches: 0
+         Buffers: shared hit=9
+ Planning:
+   Buffers: shared hit=51
+ Planning Time: 0.259 ms
+ Execution Time: 0.071 ms
+
+                                               QUERY PLAN                                               
+--------------------------------------------------------------------------------------------------------
+ Seq Scan on courts c  (cost=0.00..57.30 rows=205 width=20) (actual time=0.179..4.375 rows=205 loops=1)
+   Buffers: shared hit=1055
+ Planning Time: 0.015 ms
+ Execution Time: 4.390 ms
+
+ base_completa | porcentaje_de_500_mb 
+---------------+----------------------
+ 404 MB        |                 80.8
+
+         tabla         | filas  |   datos    | indices |  total  
+-----------------------+--------+------------+---------+---------
+ bookings              | 498339 | 91 MB      | 193 MB  | 284 MB
+ payments              | 377635 | 45 MB      | 63 MB   | 109 MB
+ users                 |   3037 | 376 kB     | 656 kB  | 1064 kB
+ court_operating_hours |   1435 | 112 kB     | 152 kB  | 288 kB
+ venues                |     84 | 16 kB      | 144 kB  | 192 kB
+ courts                |    205 | 32 kB      | 64 kB   | 120 kB
+ pricing_rules         |    366 | 40 kB      | 56 kB   | 120 kB
+ districts             |     16 | 8192 bytes | 48 kB   | 56 kB
+
+  tabla   |               indice                |   tamano   | veces_usado 
+----------+-------------------------------------+------------+-------------
+ bookings | bookings_no_overlap                 | 58 MB      |      450353
+ bookings | bookings_court_id_starts_at_idx     | 34 MB      |         130
+ bookings | ix_bookings_cancha_inicio_activas   | 30 MB      |        1887
+ bookings | bookings_player_id_starts_at_idx    | 23 MB      |          32
+ bookings | bookings_pkey                       | 19 MB      |         128
+ payments | ix_payments_reserva_estado          | 18 MB      |          32
+ payments | payments_booking_id_idx             | 16 MB      |           0
+ payments | payments_pkey                       | 16 MB      |           0
+ bookings | bookings_code_key                   | 15 MB      |           0
+ payments | ux_payments_operation               | 11 MB      |           0
+ bookings | ix_bookings_jugador_estado          | 4944 kB    |         162
+ bookings | bookings_status_hold_expires_at_idx | 3192 kB    |         143
+ bookings | bookings_idempotency_key_key        | 3160 kB    |          22
+ bookings | ix_bookings_por_atender             | 2832 kB    |        3773
+ payments | payments_status_idx                 | 2400 kB    |          54
+ payments | ux_payments_receipt_hash            | 8192 bytes |           0

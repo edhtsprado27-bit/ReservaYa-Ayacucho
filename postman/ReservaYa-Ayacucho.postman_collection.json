@@ -1,0 +1,1596 @@
+{
+  "info": {
+    "_postman_id": "6f1d1c52-6f0e-4a7c-9a51-7a5b1f0c2a19",
+    "name": "ReservaYa Ayacucho · API REST",
+    "description": "Pruebas de la API REST de ReservaYa Ayacucho (spec 020).\n\n- No necesita contraseñas ni claves: prueba las rutas públicas y comprueba que las rutas privadas rechacen a quien no inició sesión (401).\n- Las rutas privadas usan un id que no existe, así que no cambian ningún dato.\n- La variable baseUrl apunta a producción. Para probar en tu computadora cámbiala a http://localhost:3000.\n- Ejecutar: botón «Run» de la colección. En la terminal: npx newman run postman/ReservaYa-Ayacucho.postman_collection.json\n\nContrato completo: /openapi.yaml y /api-docs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Fecha de mañana en hora de Ayacucho (UTC-5), en formato AAAA-MM-DD.",
+          "const ahoraAyacucho = new Date(Date.now() - 5 * 60 * 60 * 1000);",
+          "ahoraAyacucho.setUTCDate(ahoraAyacucho.getUTCDate() + 1);",
+          "pm.collectionVariables.set(\"fecha\", ahoraAyacucho.toISOString().slice(0, 10));"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"No es un error del servidor (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://www.reservaya-ayacucho.app"
+    },
+    {
+      "key": "idFalso",
+      "value": "00000000-0000-4000-8000-000000000000"
+    },
+    {
+      "key": "localId",
+      "value": ""
+    },
+    {
+      "key": "fecha",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Salud y documentación",
+      "item": [
+        {
+          "name": "Estado del sistema",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"La web, la base y el login funcionan\", () => {",
+                  "  pm.expect(r.ok).to.eql(true);",
+                  "  pm.expect(r.componentes.web.ok).to.eql(true);",
+                  "  pm.expect(r.componentes.baseDeDatos.ok).to.eql(true);",
+                  "  pm.expect(r.componentes.autenticacion.ok).to.eql(true);",
+                  "});",
+                  "pm.test(\"Dice qué versión está publicada y dónde corre\", () => {",
+                  "  pm.expect(r.despliegue).to.have.property(\"version\");",
+                  "  pm.expect(r.despliegue).to.have.property(\"region\");",
+                  "});",
+                  "if (r.despliegue && r.despliegue.entorno === \"production\") {",
+                  "  pm.test(\"En producción las funciones corren en iad1, junto a la base (ADR-019)\", () => pm.expect(r.despliegue.region).to.eql(\"iad1\"));",
+                  "}",
+                  "pm.test(\"No se guarda en caché\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"));",
+                  "pm.test(\"Responde en menos de 5 s\", () => pm.expect(pm.response.responseTime).to.be.below(5000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/salud",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "salud"
+              ]
+            },
+            "description": "Revisa que la web, la base de datos y el login respondan. No necesita sesión."
+          },
+          "response": []
+        },
+        {
+          "name": "Contrato OpenAPI",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es un documento OpenAPI 3\", () => pm.expect(pm.response.text()).to.match(/^openapi: 3\\./));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/openapi.yaml",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "openapi.yaml"
+              ]
+            },
+            "description": "El contrato de la API que también se ve en /api-docs."
+          },
+          "response": []
+        },
+        {
+          "name": "Documentación Swagger",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es una página HTML\", () => pm.expect(pm.response.text().toLowerCase()).to.include(\"<html\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api-docs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api-docs"
+              ]
+            },
+            "description": "Página con la documentación interactiva de la API."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Consultas públicas",
+      "item": [
+        {
+          "name": "Catálogo de locales",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function revisarCacheCdn(segundos) {",
+                  "  const vercel = pm.response.headers.get(\"x-vercel-cache\");",
+                  "  if (vercel) {",
+                  "    pm.test(\"La respuesta pasó por la CDN de Vercel (\" + vercel + \")\", () =>",
+                  "      pm.expect([\"HIT\", \"MISS\", \"STALE\", \"PRERENDER\", \"REVALIDATED\"]).to.include(vercel));",
+                  "  } else {",
+                  "    pm.test(\"Se puede guardar en la CDN \" + segundos + \" s\", () =>",
+                  "      pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"s-maxage=\" + segundos));",
+                  "  }",
+                  "}",
+                  "",
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Trae la lista de locales y el total\", () => {",
+                  "  pm.expect(r.canchas).to.be.an(\"array\");",
+                  "  pm.expect(r.total).to.eql(r.canchas.length);",
+                  "});",
+                  "pm.test(\"Cada local dice si acepta reservas\", () => r.canchas.forEach(c => pm.expect(c.reservas).to.be.a(\"boolean\")));",
+                  "pm.test(\"No muestra los números de Yape o Plin ni el titular\", () => r.canchas.forEach(c => {",
+                  "  pm.expect(c).to.not.have.any.keys(\"yape\", \"plin\", \"titular\");",
+                  "}));",
+                  "pm.test(\"Los locales del directorio no muestran teléfono\", () =>",
+                  "  r.canchas.filter(c => c.reservas === false).forEach(c => pm.expect(c.telefono == null, c.nombre).to.eql(true)));",
+                  "revisarCacheCdn(60);",
+                  "pm.test(\"Hay al menos un local aprobado\", () => pm.expect(r.canchas.length).to.be.above(0));",
+                  "// Para el siguiente pedido: el primer local que acepta reservas (o el primero de la lista).",
+                  "const elegido = r.canchas.find(c => c.reservas === true) || r.canchas[0];",
+                  "if (elegido) pm.collectionVariables.set(\"localId\", elegido.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/canchas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "canchas"
+              ]
+            },
+            "description": "Lista pública de locales aprobados. Guarda el id de un local que acepta reservas para el siguiente pedido."
+          },
+          "response": []
+        },
+        {
+          "name": "Horarios de un local",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function revisarCacheCdn(segundos) {",
+                  "  const vercel = pm.response.headers.get(\"x-vercel-cache\");",
+                  "  if (vercel) {",
+                  "    pm.test(\"La respuesta pasó por la CDN de Vercel (\" + vercel + \")\", () =>",
+                  "      pm.expect([\"HIT\", \"MISS\", \"STALE\", \"PRERENDER\", \"REVALIDATED\"]).to.include(vercel));",
+                  "  } else {",
+                  "    pm.test(\"Se puede guardar en la CDN \" + segundos + \" s\", () =>",
+                  "      pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"s-maxage=\" + segundos));",
+                  "  }",
+                  "}",
+                  "",
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Trae los turnos del día (un local del directorio no tiene turnos)\", () => pm.expect(r.turnos).to.be.an(\"array\"));",
+                  "pm.test(\"Cada turno tiene cancha, inicio, fin, estado y precio, pero no quién reservó\", () => r.turnos.forEach(t => {",
+                  "  pm.expect(t).to.have.all.keys(\"cancha\", \"inicio\", \"fin\", \"estado\", \"precio\");",
+                  "}));",
+                  "revisarCacheCdn(5);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/disponibilidad?local={{localId}}&fecha={{fecha}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "disponibilidad"
+              ],
+              "query": [
+                {
+                  "key": "local",
+                  "value": "{{localId}}"
+                },
+                {
+                  "key": "fecha",
+                  "value": "{{fecha}}"
+                }
+              ]
+            },
+            "description": "Grilla pública de horarios de mañana del local que guardó el paso anterior."
+          },
+          "response": []
+        },
+        {
+          "name": "Horarios sin datos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400 si falta el local o la fecha\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Explica el error\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/disponibilidad",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "disponibilidad"
+              ]
+            },
+            "description": "Sin local ni fecha la API rechaza el pedido."
+          },
+          "response": []
+        },
+        {
+          "name": "Asistente sin sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Entiende el pedido aunque no haya sesión\", () => {",
+                  "  pm.expect(r.ok).to.eql(true);",
+                  "  pm.expect(r.respuesta.texto).to.be.a(\"string\");",
+                  "  pm.expect(r.respuesta.filtros.hora).to.eql(\"19:00\");",
+                  "});",
+                  "pm.test(\"Sin sesión usa las reglas, no la IA\", () => pm.expect(r.respuesta.modo).to.eql(\"reglas\"));",
+                  "pm.test(\"No se guarda en caché\", () => pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/asistente",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "asistente"
+              ]
+            },
+            "description": "Sin sesión el asistente responde con reglas fijas y no gasta el cupo de la IA.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mensaje\": \"fútbol mañana a las 7 pm\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Sin sesión: listas vacías",
+      "item": [
+        {
+          "name": "Mis reservas sin sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 con la lista vacía\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.eql({ ok: true, reservas: [] });",
+                  "});",
+                  "pm.test(\"Es privada y no se guarda en caché\", () => {",
+                  "  const cc = pm.response.headers.get(\"Cache-Control\");",
+                  "  pm.expect(cc).to.include(\"private\");",
+                  "  pm.expect(cc).to.include(\"no-store\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservas"
+              ]
+            },
+            "description": "Sin sesión no hay reservas que mostrar."
+          },
+          "response": []
+        },
+        {
+          "name": "Mis locales sin sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 con la lista vacía\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().canchas).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/canchas/mias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "canchas",
+                "mias"
+              ]
+            },
+            "description": "Sin sesión no hay locales propios que mostrar."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Sin sesión: rutas privadas responden 401",
+      "item": [
+        {
+          "name": "Reservar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservas"
+              ]
+            },
+            "description": "Jugador: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"canchaId\": \"{{idFalso}}\",\n  \"inicio\": \"{{fecha}}T19:00:00-05:00\",\n  \"fin\": \"{{fecha}}T20:00:00-05:00\",\n  \"clave\": \"7d0b9c1e-4f5a-4b7e-9c2d-1a2b3c4d5e6f\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancelar una reserva",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservas/{{idFalso}}/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservas",
+                "{{idFalso}}",
+                "cancelar"
+              ]
+            },
+            "description": "Jugador: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Prueba\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar un local",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/canchas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "canchas"
+              ]
+            },
+            "description": "Dueño: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba Postman\",\n  \"distrito\": \"Ayacucho\",\n  \"lat\": -13.1601,\n  \"lng\": -74.2262,\n  \"precioDesde\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Editar un local",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/canchas/{{idFalso}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "canchas",
+                "{{idFalso}}"
+              ]
+            },
+            "description": "Dueño: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba Postman\",\n  \"distrito\": \"Ayacucho\",\n  \"lat\": -13.1601,\n  \"lng\": -74.2262,\n  \"precioDesde\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Borrar un local",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/canchas/{{idFalso}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "canchas",
+                "{{idFalso}}"
+              ]
+            },
+            "description": "Dueño: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe)."
+          },
+          "response": []
+        },
+        {
+          "name": "Agenda del día",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dueno/agenda?local={{localId}}&fecha={{fecha}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dueno",
+                "agenda"
+              ],
+              "query": [
+                {
+                  "key": "local",
+                  "value": "{{localId}}"
+                },
+                {
+                  "key": "fecha",
+                  "value": "{{fecha}}"
+                }
+              ]
+            },
+            "description": "Dueño: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe)."
+          },
+          "response": []
+        },
+        {
+          "name": "Reserva por teléfono",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dueno/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dueno",
+                "reservas"
+              ]
+            },
+            "description": "Dueño: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"canchaId\": \"{{idFalso}}\",\n  \"inicio\": \"{{fecha}}T19:00:00-05:00\",\n  \"fin\": \"{{fecha}}T20:00:00-05:00\",\n  \"nombre\": \"Carlos Quispe\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Marcar que jugó",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dueno/reservas/{{idFalso}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dueno",
+                "reservas",
+                "{{idFalso}}"
+              ]
+            },
+            "description": "Dueño: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accion\": \"jugo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Bloquear horas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dueno/bloqueos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dueno",
+                "bloqueos"
+              ]
+            },
+            "description": "Dueño: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"canchaId\": \"{{idFalso}}\",\n  \"inicio\": \"{{fecha}}T19:00:00-05:00\",\n  \"fin\": \"{{fecha}}T20:00:00-05:00\",\n  \"motivo\": \"Mantenimiento\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Quitar un bloqueo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dueno/bloqueos/999999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dueno",
+                "bloqueos",
+                "999999999"
+              ]
+            },
+            "description": "Dueño: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe)."
+          },
+          "response": []
+        },
+        {
+          "name": "Ver la configuración del local",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dueno/locales/{{idFalso}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dueno",
+                "locales",
+                "{{idFalso}}"
+              ]
+            },
+            "description": "Dueño: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe)."
+          },
+          "response": []
+        },
+        {
+          "name": "Cambiar la configuración del local",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dueno/locales/{{idFalso}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dueno",
+                "locales",
+                "{{idFalso}}"
+              ]
+            },
+            "description": "Dueño: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"direccion\": \"Jr. Lima 123\",\n  \"adelantoPct\": 50,\n  \"minutosApartado\": 15,\n  \"horasCancelacion\": 6\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cambiar los servicios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dueno/locales/{{idFalso}}/servicios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dueno",
+                "locales",
+                "{{idFalso}}",
+                "servicios"
+              ]
+            },
+            "description": "Dueño: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"servicios\": [\n    \"vestuarios\",\n    \"duchas\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Agregar una cancha",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dueno/locales/{{idFalso}}/canchas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dueno",
+                "locales",
+                "{{idFalso}}",
+                "canchas"
+              ]
+            },
+            "description": "Dueño: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cancha 2\",\n  \"deporte\": \"futbol\",\n  \"precio\": 60\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Editar una cancha",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dueno/canchas/{{idFalso}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dueno",
+                "canchas",
+                "{{idFalso}}"
+              ]
+            },
+            "description": "Dueño: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cancha 1\",\n  \"deporte\": \"futbol\",\n  \"maxMinutos\": 180,\n  \"horario\": [],\n  \"precio\": 60\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Quitar una cancha",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dueno/canchas/{{idFalso}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dueno",
+                "canchas",
+                "{{idFalso}}"
+              ]
+            },
+            "description": "Dueño: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe)."
+          },
+          "response": []
+        },
+        {
+          "name": "Datos de Yape y Plin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/locales/{{idFalso}}/pago",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "locales",
+                "{{idFalso}}",
+                "pago"
+              ]
+            },
+            "description": "Dueño: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"yape\": \"900000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revisar un pago",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pagos/{{idFalso}}/revisar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pagos",
+                "{{idFalso}}",
+                "revisar"
+              ]
+            },
+            "description": "Dueño: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accion\": \"confirmar\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Locales por revisar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/locales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "locales"
+              ]
+            },
+            "description": "Administrador: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe)."
+          },
+          "response": []
+        },
+        {
+          "name": "Aprobar un local",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/locales/{{idFalso}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "locales",
+                "{{idFalso}}"
+              ]
+            },
+            "description": "Administrador: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accion\": \"aprobar\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Suspender un local",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/locales/{{idFalso}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "locales",
+                "{{idFalso}}"
+              ]
+            },
+            "description": "Administrador: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accion\": \"suspender\",\n  \"motivo\": \"Prueba\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Lista de usuarios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "usuarios"
+              ]
+            },
+            "description": "Administrador: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe)."
+          },
+          "response": []
+        },
+        {
+          "name": "Reactivar un usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/usuarios/{{idFalso}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "usuarios",
+                "{{idFalso}}"
+              ]
+            },
+            "description": "Administrador: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accion\": \"reactivar\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Celular de ayuda",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401: hay que iniciar sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error dice SIN_SESION y no trae datos\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.codigo).to.eql(\"SIN_SESION\");",
+                  "  pm.expect(Object.keys(r).sort()).to.eql([\"codigo\", \"error\", \"ok\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ajustes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "ajustes"
+              ]
+            },
+            "description": "Administrador: Sin sesión debe responder 401 y no cambiar nada (se usa un id que no existe).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"whatsappSoporte\": \"900000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

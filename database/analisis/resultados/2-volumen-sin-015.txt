@@ -1,0 +1,23 @@
+ReservaYa Ayacucho · Tiempo de cada pantalla con un año de datos, ANTES de la migración 015
+Fecha: 09/12/2026 · PostgreSQL 16 local (base reservaya_e2e) · datos-de-volumen.sql, migraciones 001 a 014
+Tiempos de la base sola (sin red), mediana y p95 de 15 repeticiones, en milisegundos.
+--------------------------------------------------------------------------------
+
+ local_medido |        dueno         |        jugador        
+--------------+----------------------+-----------------------
+ Vol 01 Grass | dueno10@volumen.test | jugador1@volumen.test
+
+                  pantalla                  |        cuenta         | mediana_ms | p95_ms | filas 
+--------------------------------------------+-----------------------+------------+--------+-------
+ Mapa: catálogo (GET /api/canchas)          | sin sesión            |       6.60 |   6.87 |    83
+ Ficha del local                            | sin sesión            |       0.42 |   0.46 |     1
+ Grilla de un día (GET /api/disponibilidad) | sin sesión            |       2.43 |   2.50 |    45
+ Mis reservas                               | jugador1@volumen.test |       1.07 |   1.17 |    19
+ Reservar (fn_reservar, se deshace)         | jugador3@e2e.pe       |       1.78 |   2.51 |     1
+ Agenda del día                             | dueño del local       |       2.12 |   2.46 |     1
+ Pagos por revisar                          | dueño del local       |       3.28 |   3.45 |    99
+ Locales publicados del admin               | admin@e2e.pe          |     203.01 | 228.38 |    83
+
+ locales | canchas | reservas | pagos  
+---------+---------+----------+--------
+      84 |     205 |   498339 | 377635

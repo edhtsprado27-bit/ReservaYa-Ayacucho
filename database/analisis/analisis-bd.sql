@@ -1,6 +1,7 @@
 -- =====================================================================
 --  ReservaYa Ayacucho · Análisis del comportamiento de la base de datos
---  (Sprint 2, actividad 5). Solo LEE: no cambia ningún dato.
+--  (Sprint 2, actividad 5; secciones 8 a 10 agregadas en la spec 020).
+--  Solo LEE: no cambia ningún dato.
 --
 --  Cómo usarlo: Supabase > SQL Editor > New query. Ejecuta UNA sección a
 --  la vez (selecciona el bloque y pulsa Run) y guarda una captura del
@@ -81,6 +82,9 @@ WHERE b.player_id = (SELECT id FROM users ORDER BY id LIMIT 1)
 --    rápido). Este bloque obliga a usar índices SOLO dentro de la
 --    transacción, para mostrar que la consulta 4c sí puede usar el índice
 --    GiST del EXCLUDE cuando la tabla crezca. ROLLBACK: no cambia nada.
+--    Con un año de datos (datos-de-volumen.sql, ~500 mil reservas)
+--    PostgreSQL ya elige ese índice solo, sin forzarlo: 4c sale como
+--    «Index Only Scan using bookings_no_overlap» en menos de 1 ms.
 -- ---------------------------------------------------------------------
 BEGIN;
 SET LOCAL enable_seqscan = off;
@@ -142,3 +146,66 @@ WHERE query ILIKE ANY (ARRAY['%fn_catalogo_canchas%', '%fn_disponibilidad_local%
   AND query NOT ILIKE '%EXPLAIN%'
 GROUP BY 1
 ORDER BY 2 DESC;
+
+
+-- ---------------------------------------------------------------------
+-- 8. Lo que agregó la migración 015 (spec 020)
+--    Contar las reservas por atender de una cancha es lo que hace el
+--    panel del administrador por cada cancha (y lo que impide borrar un
+--    local o una cancha con reservas). Con ~500 mil reservas tardaba
+--    203 ms; con el índice parcial ix_bookings_por_atender, 7 ms.
+-- ---------------------------------------------------------------------
+-- 8a. El índice existe (1 fila)
+SELECT indexname AS indice, indexdef AS definicion
+FROM pg_indexes
+WHERE schemaname = 'public' AND indexname = 'ix_bookings_por_atender';
+
+-- 8b. La consulta de una cancha usa solo el índice, sin leer la tabla.
+--     Busca «Index Only Scan using ix_bookings_por_atender».
+--     (Se toma una cancha que tenga alguna reserva confirmada por jugar.)
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT count(*)
+FROM bookings b
+WHERE b.court_id = (SELECT x.court_id FROM bookings x WHERE x.status = 'confirmed' AND x.ends_at > now() LIMIT 1)
+  AND b.status IN ('pending_payment', 'payment_review', 'confirmed')
+  AND NOT (b.status = 'pending_payment' AND b.hold_expires_at IS NOT NULL AND b.hold_expires_at <= now())
+  AND b.ends_at > now();
+
+-- 8c. Lo mismo para todas las canchas, como el panel del administrador.
+--     Mira «Execution Time» en la última línea.
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT c.id, fn_reservas_futuras_cancha(c.id) AS reservas_por_atender
+FROM courts c;
+
+
+-- ---------------------------------------------------------------------
+-- 9. Espacio usado frente al límite del plan gratuito de Supabase (500 MB)
+-- ---------------------------------------------------------------------
+SELECT pg_size_pretty(pg_database_size(current_database())) AS base_completa,
+       round(100.0 * pg_database_size(current_database()) / (500 * 1024 * 1024), 1) AS porcentaje_de_500_mb;
+
+SELECT relname AS tabla,
+       n_live_tup AS filas,
+       pg_size_pretty(pg_relation_size(relid)) AS datos,
+       pg_size_pretty(pg_indexes_size(relid)) AS indices,
+       pg_size_pretty(pg_total_relation_size(relid)) AS total
+FROM pg_stat_user_tables
+WHERE schemaname = 'public'
+ORDER BY pg_total_relation_size(relid) DESC
+LIMIT 8;
+
+
+-- ---------------------------------------------------------------------
+-- 10. Índices de las tablas que más crecen: tamaño y veces que se usaron
+--     desde el último reinicio de estadísticas. Un índice grande con
+--     0 usos durante semanas es candidato a revisarse (no a borrarse sin
+--     medir: algunos sostienen una regla, como bookings_no_overlap).
+-- ---------------------------------------------------------------------
+SELECT s.relname AS tabla,
+       s.indexrelname AS indice,
+       pg_size_pretty(pg_relation_size(s.indexrelid)) AS tamano,
+       s.idx_scan AS veces_usado
+FROM pg_stat_user_indexes s
+WHERE s.schemaname = 'public'
+  AND s.relname IN ('bookings', 'payments')
+ORDER BY pg_relation_size(s.indexrelid) DESC;
