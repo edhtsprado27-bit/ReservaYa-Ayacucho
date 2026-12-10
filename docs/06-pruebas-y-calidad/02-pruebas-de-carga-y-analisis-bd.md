@@ -14,7 +14,7 @@ Comprobar con pruebas, sobre el sistema publicado, si la arquitectura cumple los
 
 | Elemento | Detalle |
 |---|---|
-| Sistema probado | Producción: Vercel (plan Hobby, funciones en São Paulo `gru1`) + Supabase (plan gratuito, São Paulo) |
+| Sistema probado | Producción: Vercel (plan Hobby, funciones en São Paulo `gru1`) + Supabase (plan gratuito, **us-east-1, Virginia del Norte**). Corrección del 08/12/2026: los documentos decían que la base estaba en São Paulo; el panel de Supabase muestra us-east-1. En estas pruebas cada consulta a la base cruzaba de Brasil a EE. UU. (ver ADR-019) |
 | Generador de carga | Una PC con Windows en Ayacucho, conexión doméstica, k6 v2.4.0 |
 | Datos | 6 locales publicados (5 «Demo» + 1 de prueba) con sus canchas, horarios y tarifas |
 | Comportamiento simulado | Cada usuario virtual abre el mapa (`GET /api/canchas`), mira 1–3 s, abre la grilla de un local y un día al azar de la semana (`GET /api/disponibilidad`) y mira 5–10 s antes de repetir |

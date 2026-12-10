@@ -31,10 +31,10 @@ El sistema es un **monolito modular** (ADR-001, ADR-009): una sola aplicación N
 
 | Componente | Proveedor y servicio | Qué corre ahí |
 |---|---|---|
-| Aplicación web + API REST | **Vercel** (funciones en São Paulo, `gru1`) | Next.js 16: páginas, 31 operaciones REST en `/api`, 10 módulos con Clean Architecture |
+| Aplicación web + API REST | **Vercel** (funciones en Washington, D. C., `iad1`, junto a la base; ADR-019) | Next.js 16: páginas, 31 operaciones REST en `/api`, 10 módulos con Clean Architecture |
 | CDN y HTTPS | **Vercel** (red global) | Caché de respuestas públicas (catálogo 60 s, grilla 5 s) y certificado automático |
 | Dominio y DNS | **Name.com** | `reservaya-ayacucho.app` apuntando a Vercel (ADR-016) |
-| Base de datos | **Supabase** · PostgreSQL (São Paulo) | Tablas, reglas en funciones `fn_*`, RLS y la restricción `EXCLUDE` contra la doble reserva |
+| Base de datos | **Supabase** · PostgreSQL (us-east-1, Virginia del Norte, EE. UU.) | Tablas, reglas en funciones `fn_*`, RLS y la restricción `EXCLUDE` contra la doble reserva |
 | Cuentas | **Supabase** · Auth | Registro, inicio de sesión y roles (jugador, dueño, admin) |
 | Archivos | **Supabase** · Storage | Capturas de Yape/Plin en el bucket privado `comprobantes` |
 | Inteligencia artificial | **OpenRouter** (modelos gratuitos) | Lectura del comprobante y asistente de canchas |

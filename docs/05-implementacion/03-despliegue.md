@@ -10,9 +10,9 @@
 | Servicio | Para qué | Estado |
 |---|---|---|
 | **GitHub** | Repositorio; cada push a `main` despliega solo | En uso |
-| **Vercel** | Aplicación Next.js (web + API), CDN y funciones en São Paulo (`gru1`) | En uso: https://www.reservaya-ayacucho.app (también https://reservaya-ayacucho.vercel.app) |
+| **Vercel** | Aplicación Next.js (web + API) y CDN. Las funciones corren en Washington, D. C. (`iad1`), junto a la base (ADR-019; hasta el 08/12/2026 corrían en São Paulo, `gru1`) | En uso: https://www.reservaya-ayacucho.app (también https://reservaya-ayacucho.vercel.app) |
 | **Name.com** | Dominio `reservaya-ayacucho.app` y su DNS (gratis 1 año con el GitHub Student Pack) | En uso desde el 26/11/2026 (ADR-016) |
-| **Supabase** | PostgreSQL, Auth y Storage (bucket privado `comprobantes`), región São Paulo | En uso |
+| **Supabase** | PostgreSQL, Auth y Storage (bucket privado `comprobantes`), región **us-east-1** (Virginia del Norte, EE. UU.) | En uso |
 | **OpenRouter** | Modelos de IA gratuitos para leer comprobantes y para el asistente | En uso |
 | **OpenStreetMap** | Teselas del mapa (sin clave) | En uso |
 | **GitHub Actions** | Lint, tipos, pruebas con cobertura (Jest), build y E2E en cada push (`ci.yml`); copia de seguridad semanal cifrada de la base (`respaldo.yml`) | En uso |
@@ -108,7 +108,7 @@ X-Vercel-Id: gru1::gru1::kmb5c-1795733251808-353e2289d36c
 | `nslookup` | El DNS de Name.com lleva `www` a la red de Vercel |
 | `308` + `Strict-Transport-Security` | El dominio sin `www` redirige al principal y el navegador queda obligado a usar HTTPS por 2 años |
 | `MISS` → `STALE` → `HIT` | 1.ª vez la respuesta la arma el servidor; pasados los 60 s la CDN entrega igual la copia guardada (`stale-while-revalidate`) y la renueva por detrás; después responde la copia nueva (`HIT`, `Age: 2`) sin tocar el servidor ni la base |
-| `gru1` en `X-Vercel-Id` | La respuesta salió del punto de la CDN y de las funciones en São Paulo, el más cercano a Ayacucho |
+| `gru1` en `X-Vercel-Id` | La respuesta salió del punto de la CDN de São Paulo, el más cercano a Ayacucho (en esa fecha las funciones también corrían ahí; desde el ADR-019 corren en `iad1`, junto a la base) |
 | `Cache-Control: public` | Vercel quita `s-maxage` y `stale-while-revalidate` de la respuesta al navegador porque esas reglas son para su CDN |
 
 ![Pruebas de DNS, redirección y CDN en PowerShell](../../img/evidencias/dominio-dns-cdn.png)

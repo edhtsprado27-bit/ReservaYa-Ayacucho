@@ -17,9 +17,9 @@ flowchart TB
     WA["WhatsApp<br/>enlaces wa.me"]
     subgraph Vercel["Vercel"]
         CDN["CDN y HTTPS<br/>caché de 5 a 60 s"]
-        APP["Next.js 16 · São Paulo (gru1)<br/>web + API REST · 10 módulos"]
+        APP["Next.js 16 · Washington (iad1)<br/>web + API REST · 10 módulos"]
     end
-    subgraph Supabase["Supabase · São Paulo"]
+    subgraph Supabase["Supabase · us-east-1 (Virginia)"]
         DB[("PostgreSQL<br/>fn_*, RLS, EXCLUDE")]
         AUTH["Auth<br/>cuentas y JWT"]
         ST["Storage<br/>comprobantes"]
